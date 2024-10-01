@@ -17,7 +17,7 @@ struct Paquet: PaquetProtocol {
 
         // Création des cartes dans le paquet
         for nombre: Int in 1...10 {
-            for _ in 1...3 {
+            for _ in 1...taille {
                 let carte: Carte = Carte(numero: nombre)
                 self.cartes.append(carte)
             }
