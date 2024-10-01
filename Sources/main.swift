@@ -8,3 +8,8 @@ let taillePaquet: Int = Int(ceil(Double(nombreDeJoueurs) * Double(tailleGrille) 
 let paquet: Paquet = Paquet(taille : taillePaquet ) //Créeation d'un paquet de taille*taille
 
 listeJoueur = distribuerCartes(paquet: paquet, joueurs: listeJoueur, tailleGrille: tailleGrille) //Distribuer carte aux joueurs
+
+for i: Int in 0..<listeJoueur.count{
+    listeJoueur[i].plateau.afficherPlateau()
+}
+
