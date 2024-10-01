@@ -5,6 +5,7 @@ protocol PlateauProtocol {
     var cartes: [[Carte?]] { get set }  // Utilisation de [[Carte?]] pour permettre les cases vides
 
     mutating func ajouterCarte(x: Int, y: Int, carte: Carte)
+    func afficherPlateau()
 }
 
 struct Plateau: PlateauProtocol {
@@ -27,10 +28,9 @@ struct Plateau: PlateauProtocol {
         self.cartes[x][y] = carte
     }
     func afficherPlateau() {
-        print("État actuel du plateau joueur:")
-        for i in 0..<taille {
-            for j in 0..<taille {
-                if let carte = cartes[i][j] {
+        for i: Int in 0..<taille {
+            for j: Int in 0..<taille {
+                if let carte: Carte = cartes[i][j] {
                     print("[\(carte.numero)]", terminator: " ")
                 } else {
                     print("[ ]", terminator: " ")
@@ -38,6 +38,8 @@ struct Plateau: PlateauProtocol {
             }
             print("")
         }
+
+        print("")
     }
 
 }

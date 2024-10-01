@@ -84,3 +84,11 @@ func distribuerCartes(paquet: Paquet, joueurs: [Joueur], tailleGrille: Int) -> [
     return joueursModifiable
 }
 
+func afficherLesPlateaux(joueurs : [Joueur]){
+    for i: Int in 0..<joueurs.count{
+
+        print("plateau de", joueurs[i].nom, ": ")
+        joueurs[i].plateau.afficherPlateau()
+
+    }
+}
