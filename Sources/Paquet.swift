@@ -4,8 +4,8 @@ protocol PaquetProtocol {
     var taille: Int { get set }     //Nombre de paquet de 10 cartes : nombre de carte = taille*10
     var cartes: [Carte] { get set } //Liste des cartes dans le paquet
 
-    func getCarte(n: Int) -> Carte
-} 
+    func getCarte(n: Int) -> Carte //Retourne la carte à la n ème position de la liste
+}
 
 struct Paquet: PaquetProtocol {
     var cartes: [Carte]

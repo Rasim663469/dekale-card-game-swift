@@ -11,6 +11,6 @@ struct Carte: CarteProtocol {
 
     init(numero: Int){
         self.numero = numero
-        self.estRetournee = false
+        self.estRetournee = true
     }
 }
