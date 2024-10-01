@@ -1,16 +1,18 @@
-import Foundation
+protocol ProtocolCarte {
 
-protocol CarteProtocol {
     var numero: Int { get set }
-    var estRetournee: Bool { get set }
-} 
+    var estRetournée: Bool { get set }
 
-struct Carte: CarteProtocol {
+}
+
+struct Carte: ProtocolCarte {
     var numero: Int
-    var estRetournee: Bool
+    var estRetournée: Bool
 
     init(numero: Int){
         self.numero = numero
-        self.estRetournee = true
+        estRetournée = false
     }
+
+    
 }

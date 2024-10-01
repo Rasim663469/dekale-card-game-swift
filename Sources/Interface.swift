@@ -1,93 +1,35 @@
-import Foundation
-
 func demanderTailleGrille() -> Int {
-    var taille: Int?
+    var tailleGrille: Int? = nil
     
-    // Boucle jusqu'à obtenir une entrée valide
-    repeat {
-        print("Veuillez entrer une taille (entre 3 et 4) : ", terminator: "")
+    // Boucle jusqu'à ce que l'utilisateur entre un nombre valide
+    while tailleGrille == nil {
+        print("Entrez la taille de la grille (3 ou 4): ", terminator: "")
         
-        if let input: String = readLine(), let reponse: Int = Int(input) {
-            if reponse >= 3 && reponse <= 4 {
-                taille = reponse
-            } else {
-                print("La taille doit être compris entre 2 et 6.")
-            }
+        // Lire l'entrée de l'utilisateur
+        if let input: String = readLine(), let nombre: Int = Int(input), nombre >= 3 && nombre <= 4 {
+            tailleGrille = nombre
         } else {
-            print("Entrée invalide. Veuillez entrer un nombre entier.")
+            print("Entrée invalide")
         }
-    } while taille == nil
+    }
     
-    return taille!
+    return tailleGrille!
 }
 
-func demanderNombreDeJoueurs() -> Int {
-    var nombreDeJoueurs: Int?
+func demanderNombreJoueur() -> Int {
+    var nombreDeJoueur: Int? = nil
     
-    // Boucle jusqu'à obtenir une entrée valide
-    repeat {
-        print("Veuillez entrer le nombre de joueurs (entre 2 et 6) : ", terminator: "")
+    // Boucle jusqu'à ce que l'utilisateur entre un nombre valide
+    while nombreDeJoueur == nil {
+        print("Entrez le nombre de joueur (2 ou 6): ", terminator: "")
         
-        if let input: String = readLine(), let nombre: Int = Int(input) {
-            if nombre >= 2 && nombre <= 6 {
-                nombreDeJoueurs = nombre
-            } else {
-                print("Le nombre de joueurs doit être compris entre 2 et 6.")
-            }
+        // Lire l'entrée de l'utilisateur
+        if let input: String = readLine(), let nombre: Int = Int(input), nombre >= 2 && nombre <= 6 {
+            nombreDeJoueur = nombre
         } else {
-            print("Entrée invalide. Veuillez entrer un nombre entier.")
-        }
-    } while nombreDeJoueurs == nil
-    
-    return nombreDeJoueurs!
-}
-
-func creerJoueur(nb: Int, tailleGrille: Int) -> [Joueur] {
-    var listeJoueur: [Joueur] = []
-
-    for i: Int in 1...nb {
-        let nom: String = demanderNomDuJoueur(numero: i)  
-        listeJoueur.append(Joueur(nom: nom, tailleGrille: tailleGrille))  
-    }
-
-    return listeJoueur
-}
-
-func demanderNomDuJoueur(numero : Int) -> String {
-    print("Veuillez entrer le nom du joueur numero", numero , ": " ,  terminator: "")
-    
-    if let nom: String = readLine() {
-        return nom
-    } else {
-        return "Joueur Inconnu"
-    }
-}
-
-func distribuerCartes(paquet: Paquet, joueurs: [Joueur], tailleGrille: Int) -> [Joueur] {
-
-    var joueursModifiable: [Joueur] = joueurs
-
-    for i: Int in 0..<joueursModifiable.count {
-        for j: Int in 0..<tailleGrille {
-            for k: Int in 0..<tailleGrille {
-
-                let indiceCarte: Int = i*joueurs.count + j*tailleGrille + k*tailleGrille
-                let carte: Carte = paquet.getCarte(n: indiceCarte)
-
-                joueursModifiable[i].ajouterCarte(x: j, y: k, carte: carte)
-
-            }
+            print("Entrée invalide")
         }
     }
     
-    return joueursModifiable
-}
-
-func afficherLesPlateaux(joueurs : [Joueur]){
-    for i: Int in 0..<joueurs.count{
-
-        print("plateau de", joueurs[i].nom, ": ")
-        joueurs[i].plateau.afficherPlateau()
-
-    }
+    return nombreDeJoueur!
 }
