@@ -53,7 +53,6 @@ func creerJoueur(nb: Int, tailleGrille: Int) -> [Joueur] {
     return listeJoueur
 }
 
-
 func demanderNomDuJoueur(numero : Int) -> String {
     print("Veuillez entrer le nom du joueur numero", numero , ": " ,  terminator: "")
     

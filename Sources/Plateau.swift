@@ -27,6 +27,7 @@ struct Plateau: PlateauProtocol {
         // Ajoute la carte à la position spécifiée
         self.cartes[x][y] = carte
     }
+
     func afficherPlateau() {
 
         for i: Int in 0..<taille {
@@ -34,11 +35,17 @@ struct Plateau: PlateauProtocol {
                 let carte: Carte? = cartes[i][j]
 
                 if (carte?.estRetournee == false) {
-                    print("X", terminator: " ")
+                    print("X ", terminator: " ")
                 }
 
                 else {
-                    print("\(cartes[i][j]!.numero)", terminator: " ")
+                    if carte?.numero == 10 {
+                        print("10", terminator: " ")
+
+                    }
+                    else {
+                        print("\(cartes[i][j]!.numero) ", terminator: " ")
+                    }
                 }
                 
             }
@@ -47,5 +54,4 @@ struct Plateau: PlateauProtocol {
 
         print("")
     }
-
 }
