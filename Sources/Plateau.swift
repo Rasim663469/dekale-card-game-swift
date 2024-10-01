@@ -28,13 +28,19 @@ struct Plateau: PlateauProtocol {
         self.cartes[x][y] = carte
     }
     func afficherPlateau() {
+
         for i: Int in 0..<taille {
             for j: Int in 0..<taille {
-                if let carte: Carte = cartes[i][j] {
-                    print("[\(carte.numero)]", terminator: " ")
-                } else {
-                    print("[ ]", terminator: " ")
+                let carte: Carte? = cartes[i][j]
+
+                if (carte?.estRetournee == false) {
+                    print("X", terminator: " ")
                 }
+
+                else {
+                    print("\(cartes[i][j]!.numero)", terminator: " ")
+                }
+                
             }
             print("")
         }
