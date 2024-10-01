@@ -26,4 +26,18 @@ struct Plateau: PlateauProtocol {
         // Ajoute la carte à la position spécifiée
         self.cartes[x][y] = carte
     }
+    func afficherPlateau() {
+        print("État actuel du plateau joueur:")
+        for i in 0..<taille {
+            for j in 0..<taille {
+                if let carte = cartes[i][j] {
+                    print("[\(carte.numero)]", terminator: " ")
+                } else {
+                    print("[ ]", terminator: " ")
+                }
+            }
+            print("")
+        }
+    }
+
 }
