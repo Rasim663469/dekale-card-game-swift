@@ -68,9 +68,9 @@ func distribuerCartes(paquet: Paquet, joueurs: [Joueur], tailleGrille: Int) -> [
 
     var joueursModifiable: [Joueur] = joueurs
 
-    for i: Int in 0...joueursModifiable.count {
-        for j: Int in 0...tailleGrille {
-            for k: Int in 0...tailleGrille {
+    for i: Int in 0..<joueursModifiable.count {
+        for j: Int in 0..<tailleGrille {
+            for k: Int in 0..<tailleGrille {
 
                 let indiceCarte: Int = i*joueurs.count + j*tailleGrille + k*tailleGrille
                 let carte: Carte = paquet.getCarte(n: indiceCarte)
