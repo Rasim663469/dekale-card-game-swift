@@ -1,3 +1,3 @@
-var partie: Partie = Partie()
-partie.créationDesJoueurs()
-print(partie.joueurs)
+let partie: Partie = Partie()
+
+//Garder vide, tout mettre dans le partie
