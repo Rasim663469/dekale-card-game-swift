@@ -11,5 +11,6 @@ struct Joueur: ProtocolJoueur {
     init(nom: String){
         self.nom = nom
         self.score = 0 //Initialisation du score
+        
     }
 }
