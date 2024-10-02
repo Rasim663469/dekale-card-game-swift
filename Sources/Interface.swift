@@ -45,7 +45,7 @@ func demanderNomJoueurs(nombreDeJoueur: Int) -> [String] {
     return nomsJoueurs
 }
 
-func demanderNomJoueur(numeroJoueur: Int) -> String {
+private func demanderNomJoueur(numeroJoueur: Int) -> String {
     var nom: String? = nil
     
     // Boucle jusqu'à ce que l'utilisateur entre un nom valide

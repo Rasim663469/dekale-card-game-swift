@@ -19,13 +19,21 @@ struct Partie: PartieProtocol {
     var centre: [Carte?]
     var paquet: Paquet
 
-    init(tailleGrille: Int, nombreDeJoueur: Int, joueurs: [Joueur]){
-        self.tailleGrille = tailleGrille
-        self.nombreDeJoueur = nombreDeJoueur
-        self.joueurs = joueurs
+    init(){
+        self.tailleGrille = demanderTailleGrille()
+        self.nombreDeJoueur = demanderNombreJoueur()
+        self.joueurs = []
 
         self.centre = Array(repeating: nil, count: nombreDeJoueur) //Créé un tableau fixe de n case vide
         self.paquet = Paquet()
+    }
+
+    mutating func créationDesJoueurs(){
+        let noms: [String] = demanderNomJoueurs(nombreDeJoueur: nombreDeJoueur)
+        for nom: String in noms{
+            let joueur: Joueur = Joueur(nom: nom)
+            self.joueurs.append(joueur)
+        }
     }
 
 
