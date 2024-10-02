@@ -1,33 +1,19 @@
-import Foundation
-
-protocol PaquetProtocol {
-    var taille: Int { get set }     //Nombre de paquet de 10 cartes : nombre de carte = taille*10
-    var cartes: [Carte] { get set } //Liste des cartes dans le paquet
-
-    func getCarte(n: Int) -> Carte //Retourne la carte à la n ème position de la liste
+protocol ProtocolPaquet {
+    var cartes: [Carte] { get set }
 }
 
-struct Paquet: PaquetProtocol {
-    var cartes: [Carte]
-    var taille: Int
+struct Paquet: ProtocolPaquet {
+    var cartes: [Carte] = []  // Initialisation du tableau
 
-    init(taille: Int) {
-        self.taille = taille
-        self.cartes = []  // Initialisation d'une liste vide pour stocker les cartes
-
-        // Création des cartes dans le paquet
-        for nombre: Int in 1...10 {
-            for _ in 1...taille {
-                let carte: Carte = Carte(numero: nombre)
-                self.cartes.append(carte)
+    init() {
+        // Boucle pour créer un paquet de cartes
+        for i: Int in 1...10 {
+            for _ in 1...10 {
+                let carte: Carte = Carte(numero: i)  // Création de l'objet Carte
+                cartes.append(carte)  // Ajout de la carte au tableau
             }
         }
 
-        cartes.shuffle()    // Mélange des cartes
+        cartes.shuffle() // Mélange des cartes
     }
-
-    func getCarte(n: Int) -> Carte {
-        return cartes[n]
-    }
-
 }
