@@ -35,30 +35,43 @@ func demanderNombreJoueur() -> Int {
 }
 
 func demanderNomJoueurs(nombreDeJoueur: Int) -> [String] {
-    var nomsJoueurs: [String] = []
+        var nomsJoueurs: [String] = []
 
-    for i: Int in 1...nombreDeJoueur {
-        let nom: String = demanderNomJoueur(numeroJoueur: i)
-        nomsJoueurs.append(nom)
-    }
+        for i: Int in 1...nombreDeJoueur {
+            let nom: String = demanderNomJoueur(numeroJoueur: i)
+            nomsJoueurs.append(nom)
+        }
 
-    return nomsJoueurs
+        return nomsJoueurs
 }
 
-private func demanderNomJoueur(numeroJoueur: Int) -> String {
-    var nom: String? = nil
-    
-    // Boucle jusqu'à ce que l'utilisateur entre un nom valide
-    while nom == nil || nom!.isEmpty {
-        print("Entrez le nom du joueur numéro \(numeroJoueur): ", terminator: "")
-                
-        // Lire l'entrée de l'utilisateur
-        if let input: String = readLine(), !input.isEmpty {
-            nom = input
-        } else {
-            print("Entrée invalide")
-        }
+func demanderNomJoueur(numeroJoueur: Int) -> String {
+        print("Entrez le nom du joueur \(numeroJoueur): ", terminator: "")
+        return readLine() ?? "Joueur \(numeroJoueur)"
+}
+
+func afficherGrilles(joueurs: [Joueur], grilles: [GrilleImpl]) {
+    // Boucle sur chaque joueur pour afficher sa grille
+    for i in 0..<joueurs.count {
+        let joueur = joueurs[i]
+        let grille = grilles[i]
+        
+        // Appel de la fonction afficherGrille pour chaque joueur
+        afficherGrille(nomJoueur: joueur.nom, grille: grille)
     }
-    
-    return nom!
+}
+
+func afficherGrille(nomJoueur: String, grille: GrilleImpl) {
+        print("Grille de \(nomJoueur):")
+        for ligne in grille.cartes {
+            for carte in ligne {
+                if let carte = carte {
+                    print(carte.estRetournée ? "\(carte.numero) " : "X ", terminator: "")
+                } else {
+                    print("[X] ", terminator: "")
+                }
+            }
+            print("") // Nouvelle ligne après chaque ligne de la grille
+        }
+        print("") // Ajout d'une ligne vide pour séparer les grilles des joueurs
 }
