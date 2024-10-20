@@ -8,6 +8,8 @@ protocol PartieProtocol {
     var paquet: Paquet { get set }
     var centre: [Carte?] { get set }
 
+    mutating func créationDesJoueurs()
+    mutating func distributionDesCartes()
 }
 
 struct Partie: PartieProtocol {
@@ -28,13 +30,24 @@ struct Partie: PartieProtocol {
         self.paquet = Paquet() //Création du paquet de carte
 
         créationDesJoueurs() //Création des joueurs
+        distributionDesCartes() //Distribue les cartes aux joueurs
     }
 
     mutating func créationDesJoueurs(){
         let noms: [String] = demanderNomJoueurs(nombreDeJoueur: nombreDeJoueur)
         for nom: String in noms{
-            let joueur: Joueur = Joueur(nom: nom)
+            let joueur: Joueur = Joueur(nom: nom, tailleGrille: tailleGrille)
             self.joueurs.append(joueur)
+        }
+    }
+
+    mutating func distributionDesCartes(){
+        for index: Int in joueurs.indices{
+            for i: Int in 0..<tailleGrille{
+                for j: Int in 0..<tailleGrille{
+                    joueurs[index].grille.grilleJoueur[i][j] = paquet.cartes.popLast()
+                }
+            }
         }
     }
 
