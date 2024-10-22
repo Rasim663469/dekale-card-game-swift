@@ -5,6 +5,9 @@ protocol PartieProtocol {
     var grilles: [GrilleImpl] { get set } // Ajout des grilles pour chaque joueur
     var paquet: Paquet { get set }
     var centre: [Carte?] { get set }
+
+    mutating func créationDesJoueurs()
+    mutating func distributionDesCartes()
 }
 
 struct Partie: PartieProtocol {
@@ -23,27 +26,30 @@ struct Partie: PartieProtocol {
         self.joueurs = []
         self.grilles = [] // Initialisation des grilles vides
 
-        self.centre = Array(repeating: nil, count: nombreDeJoueur) // Création du tableau de cartes centrales
-        self.paquet = Paquet()
+        self.centre = Array(repeating: nil, count: nombreDeJoueur) //Créé un tableau fixe de n case vide
+        self.paquet = Paquet() //Création du paquet de carte
+
+        créationDesJoueurs() //Création des joueurs
+        distributionDesCartes() //Distribue les cartes aux joueurs
     }
 
     mutating func créationDesJoueurs(){
         let noms: [String] = demanderNomJoueurs(nombreDeJoueur: nombreDeJoueur)
         for nom: String in noms{
-            let joueur: Joueur = Joueur(nom: nom)
+            let joueur: Joueur = Joueur(nom: nom, tailleGrille: tailleGrille)
             self.joueurs.append(joueur)
         }
     }
 
-    // Nouvelle fonction pour initialiser et afficher les grilles
-    mutating func initialiserEtAfficherGrilles() {
-        // Créer des grilles pour chaque joueur
-        for _ in joueurs {
-            let grille = GrilleImpl(taille: tailleGrille)
-            grilles.append(grille)
+    mutating func distributionDesCartes(){
+        for index: Int in joueurs.indices{
+            for i: Int in 0..<tailleGrille{
+                for j: Int in 0..<tailleGrille{
+                    joueurs[index].grille.grilleJoueur[i][j] = paquet.cartes.popLast()
+                }
+            }
         }
-        
-        // Appel de la fonction afficherGrilles pour afficher les grilles des joueurs
-        afficherGrilles(joueurs: joueurs, grilles: grilles)
     }
+
+
 }
