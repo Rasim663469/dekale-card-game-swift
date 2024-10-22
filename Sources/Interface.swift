@@ -62,3 +62,19 @@ private func demanderNomJoueur(numeroJoueur: Int) -> String {
     
     return nom!
 }
+
+func afficherGrilleJoueur(joueur: Joueur){
+    print(joueur.nom)
+    
+    for ligne: [Carte?] in joueur.grille.grilleJoueur{
+        for carte: Carte? in ligne{
+            if let carte: Carte = carte {
+                print(carte.estRetournée ? "\(carte.numero) " : "X ", terminator: "")
+            } else {
+                print("[X] ", terminator: "")
+            }
+        }
+        print("")
+    }
+    print("")
+}

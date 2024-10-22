@@ -31,6 +31,7 @@ struct Partie: PartieProtocol {
 
         créationDesJoueurs() //Création des joueurs
         distributionDesCartes() //Distribue les cartes aux joueurs
+        afficherGrilles() //Affiche la grille de tous les joueurs
     }
 
     mutating func créationDesJoueurs(){
@@ -48,6 +49,12 @@ struct Partie: PartieProtocol {
                     joueurs[index].grille.grilleJoueur[i][j] = paquet.cartes.popLast()
                 }
             }
+        }
+    }
+
+    func afficherGrilles(){
+        for joueur: Joueur in joueurs{
+            afficherGrilleJoueur(joueur: joueur)   
         }
     }
 
