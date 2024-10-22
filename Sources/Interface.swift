@@ -59,19 +59,22 @@ func afficherGrilles(joueurs: [Joueur], grilles: [GrilleImpl]) {
         // Appel de la fonction afficherGrille pour chaque joueur
         afficherGrille(nomJoueur: joueur.nom, grille: grille)
     }
+    
+    return nom!
 }
 
-func afficherGrille(nomJoueur: String, grille: GrilleImpl) {
-        print("Grille de \(nomJoueur):")
-        for ligne in grille.cartes {
-            for carte in ligne {
-                if let carte = carte {
-                    print(carte.estRetournée ? "\(carte.numero) " : "X ", terminator: "")
-                } else {
-                    print("[X] ", terminator: "")
-                }
+func afficherGrilleJoueur(joueur: Joueur){
+    print(joueur.nom)
+    
+    for ligne: [Carte?] in joueur.grille.grilleJoueur{
+        for carte: Carte? in ligne{
+            if let carte: Carte = carte {
+                print(carte.estRetournée ? "\(carte.numero) " : "X ", terminator: "")
+            } else {
+                print("[X] ", terminator: "")
             }
-            print("") // Nouvelle ligne après chaque ligne de la grille
         }
-        print("") // Ajout d'une ligne vide pour séparer les grilles des joueurs
+        print("")
+    }
+    print("")
 }
