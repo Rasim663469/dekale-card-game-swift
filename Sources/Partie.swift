@@ -28,7 +28,7 @@ struct Partie: PartieProtocol {
         self.nombreDeJoueur = demanderNombreJoueur()
         self.joueurs = []
         self.centre = Array(repeating: nil, count: nombreDeJoueur) //Créé un tableau fixe de n case vide
-        self.paquet = Paquet() //Création du paquet de carte
+        self.paquet = Paquet(nombreDeJoueur: nombreDeJoueur) //Création du paquet de carte
     }
 
     mutating func start() {
