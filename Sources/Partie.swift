@@ -56,6 +56,34 @@ struct Partie: PartieProtocol {
         *** Etape jeu ***
 
         Boucle qui tourne pour tailleGrille * tailleGrille 
+
+            Affiche la grille de tous
+            
+            Boucle pour chaque joueur
+                Affiche sa grille
+                demande la carte choisie
+                pose la carte au centre
+
+            Affiche la grille de tous
+
+            boucle pour chaque joueur
+                demande de choisir une carte
+                montrer les emplacements possibles
+                    
+                      ↓
+                    1 2 X
+                    8 7 2
+                  → 1   X ←
+                      ↑
+
+                demander un emplacement (haut, bas, gauche, droite) (entre 2 et 4 possibilités)
+                inserer carte
+
+        boucle pour chaque joueur
+            Calcule et affiche score
+        
+        Donne le classement
+
         */
     }
 
