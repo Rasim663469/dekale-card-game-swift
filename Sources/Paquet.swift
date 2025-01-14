@@ -1,6 +1,8 @@
 protocol ProtocolPaquet {
     var cartes: [Carte] { get set }
     var taillePaquet: Int { get set }
+
+    mutating func piocher() -> Carte?
 }
 
 struct Paquet: ProtocolPaquet {
@@ -29,5 +31,9 @@ struct Paquet: ProtocolPaquet {
         }
 
         cartes.shuffle() // Mélange des cartes
+    }
+
+    mutating func piocher() -> Carte?{
+        return cartes.popLast()
     }
 }
