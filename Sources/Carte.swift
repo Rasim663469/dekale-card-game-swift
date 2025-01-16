@@ -1,23 +1,24 @@
-// Protocole pour la carte
-protocol CarteProtocol {
+//Protocole du type Carte
+protocol ProtocolCarte {
     var numero: Int { get set }
     var estRetournée: Bool { get set }
-    
-    mutating func retourner() // Méthode pour retourner la carte
+
+    mutating func retourne()
 }
 
-// Structure pour la carte
-struct Carte: CarteProtocol {
+//Structure du type Carte
+struct Carte: ProtocolCarte {
     var numero: Int
     var estRetournée: Bool
     
-    init(numero: Int) {
+    init(numero: Int){
         self.numero = numero
-        self.estRetournée = false
+        estRetournée = true
+    }
+
+    //Méthode pour retourner la carte
+    mutating func retourne(){
+        self.estRetournée = true
     }
     
-    // Méthode pour retourner la carte
-    mutating func retourner() {
-        estRetournée.toggle() // Inverse l'état de estRetournée
-    }
 }
