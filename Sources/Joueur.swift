@@ -1,7 +1,6 @@
 protocol ProtocolJoueur {
-    var nom: String { get set }
+    var nom: String { get }
     var score: Int { get set }
-    var grille: [[Carte?]] { get set }
 
     mutating func retirerCarte(x: Int, y: Int)
     func getPositionVide() -> (Int, Int)
@@ -10,7 +9,7 @@ protocol ProtocolJoueur {
 }
 
 struct Joueur: ProtocolJoueur {
-    var grille: [[Carte?]]
+    private var grille: [[Carte?]]
 
     var nom: String
 
@@ -18,12 +17,12 @@ struct Joueur: ProtocolJoueur {
 
     init(nom: String, tailleGrille : Int){
         self.nom = nom
-        self.score = 0 //Initialisation du score
+        self.score = 0
         self.grille = Array(repeating: Array(repeating: nil, count: tailleGrille), count: tailleGrille)
     }
 
     mutating func retirerCarte(x: Int, y: Int) {
-        self.grille[x][y] = nil //Supprime la carte de la grille.
+        self.grille[x][y] = nil
     }
 
     func getPositionVide() -> (Int, Int) {
@@ -32,7 +31,7 @@ struct Joueur: ProtocolJoueur {
         var positionVide: (Int, Int)? = nil
         
         while x < grille.count && positionVide == nil {
-            y = 0 // Réinitialiser y pour chaque nouvelle ligne
+            y = 0
             while y < grille[x].count && positionVide == nil {
                 if grille[x][y] == nil {
                     positionVide = (x, y)
@@ -48,7 +47,6 @@ struct Joueur: ProtocolJoueur {
     mutating func insererCarte(carte: Carte, direction: String, ligne: Int, col: Int) {
         switch direction {
             case "haut":
-                //décaler les cartes pour insérer la carte
                 for i: Int in stride(from: ligne, to: grille.count-1, by: 1) {
                     grille[i][col] = grille[i+1][col]
                 }
@@ -69,7 +67,7 @@ struct Joueur: ProtocolJoueur {
                 }
                 grille[ligne][0] = carte
             default:
-                fatalError("Invalid direction provided to insererCarte")
+                fatalError("direction invalide")
         }
     }
 
@@ -85,19 +83,15 @@ struct Joueur: ProtocolJoueur {
                 let carte: Carte = grille[x][y]!
                 var scoreNul: Bool = false
                 
-                // Check above
                 if x > 0, let aboveCarte: Carte = grille[x-1][y], aboveCarte.numero == carte.numero {
                     scoreNul = true
                 }
-                // Check below
                 if x < grille.count - 1, let belowCarte: Carte = grille[x+1][y], belowCarte.numero == carte.numero {
                     scoreNul = true
                 }
-                // Check left
-                if y > 0, let leftCarte = grille[x][y-1], leftCarte.numero == carte.numero {
+                if y > 0, let leftCarte: Carte = grille[x][y-1], leftCarte.numero == carte.numero {
                     scoreNul = true
                 }
-                // Check right
                 if y < grille[x].count - 1, let rightCarte: Carte = grille[x][y+1], rightCarte.numero == carte.numero {
                     scoreNul = true
                 }
@@ -109,5 +103,9 @@ struct Joueur: ProtocolJoueur {
         }
         
         self.score = score
+    }
+
+    mutating func setCarte(x: Int, y: Int, carte: Carte) {
+        grille[x][y] = carte
     }
 }

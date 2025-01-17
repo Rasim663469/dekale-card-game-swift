@@ -1,15 +1,11 @@
 protocol ProtocolPaquet {
-    var cartes: [Carte?] { get set }
-    var taillePaquet: Int { get set }
-    var indexHautDeLaPile: Int { get set }
-
-    mutating func piocher() -> Carte?
+    mutating func piocher() -> Carte
 }
 
 struct Paquet: ProtocolPaquet {
-    var cartes: [Carte?]
-    var taillePaquet: Int
-    var indexHautDeLaPile: Int
+    private var cartes: [Carte?]
+    private var taillePaquet: Int
+    private var indexHautDeLaPile: Int
 
     init(nombreDeJoueur : Int) {
         switch nombreDeJoueur {
@@ -20,30 +16,31 @@ struct Paquet: ProtocolPaquet {
             case 2:
                 self.taillePaquet = 6
             default:
-                self.taillePaquet = 0
+                fatalError("nombre de joueur invalide")
         }
 
         self.cartes = Array(repeating: nil, count: taillePaquet * taillePaquet)
         self.indexHautDeLaPile = 0
 
-        // Boucle pour créer un paquet de cartes
         for i: Int in 1...taillePaquet {
             for j: Int in 1...taillePaquet {
-                let carte: Carte = Carte(numero: i)  // Création de l'objet Carte
-                cartes[(i - 1) * taillePaquet + (j - 1)] = carte  // Ajout de la carte au tableau
+                let carte: Carte = Carte(numero: i)
+                cartes[(i - 1) * taillePaquet + (j - 1)] = carte
             }
         }
 
-        cartes.shuffle() // Mélange des cartes
+        cartes.shuffle()
     }
 
-    mutating func piocher() -> Carte? {
-        if indexHautDeLaPile < cartes.count {
-            let carte: Carte? = cartes[indexHautDeLaPile]
-            cartes[indexHautDeLaPile] = nil
-            indexHautDeLaPile += 1
-            return carte
+    mutating func piocher() -> Carte {
+        guard indexHautDeLaPile < cartes.count else {
+            fatalError("Plus de cartes à piocher")
         }
-        return nil
+        guard let carte: Carte = cartes[indexHautDeLaPile] else {
+            fatalError("Carte invalide")
+        }
+        cartes[indexHautDeLaPile] = nil
+        indexHautDeLaPile += 1
+        return carte
     }
 }

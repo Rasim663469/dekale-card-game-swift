@@ -1,73 +1,33 @@
-/**
- Protocole définissant les méthodes et propriétés nécessaires pour gérer une partie.
- */
 protocol PartieProtocol {
-
-    /// Taille de la grille de jeu.
     var tailleGrille: Int { get set }
-    
-    /// Nombre de joueurs participant à la partie.
     var nombreDeJoueur: Int { get set }
-    
-    /// Liste des joueurs participant à la partie.
-    var joueurs: [Joueur] { get set }
-
-    /// Paquet de cartes utilisé dans la partie.
     var paquet: Paquet { get set }
-    
-    /// Cartes placées au centre du jeu.
     var centre: [Carte?] { get set }
-
-    /// Démarre la partie.
     mutating func start()
-    
-    /// Crée les joueurs pour la partie.
     mutating func créationDesJoueurs()
-    
-    /// Distribue les cartes aux joueurs.
     mutating func distributionDesCartes()
-    
-    /// Affiche les grilles de tous les joueurs.
     func afficherGrilles()
-    
-    /// Permet aux joueurs de sélectionner une carte.
     mutating func selectionCarte()
-    
-    /// Détermine l'ordre des joueurs en fonction des cartes sélectionnées.
     mutating func determineOrdre()
-    
-    /// Permet aux joueurs de prendre une carte du centre.
     mutating func prendreCarte()
-    
-    /// Change l'ordre des joueurs pour le tour suivant.
     mutating func changeOrdre()
 }
 
-/**
- Structure représentant une partie de jeu, conforme au protocole PartieProtocol.
- */
 struct Partie: PartieProtocol {
-
     var tailleGrille: Int
     var nombreDeJoueur: Int
-    var joueurs: [Joueur]
+    private var joueurs: [Joueur]
     var centre: [Carte?]
     var paquet: Paquet
 
-    /**
-     Initialisation de la partie avec les paramètres demandés à l'utilisateur.
-     */
     init(){
         self.tailleGrille = demanderTailleGrille()
         self.nombreDeJoueur = demanderNombreJoueur()
-        self.joueurs = []
+        self.joueurs = Array(repeating: Joueur(nom: "", tailleGrille: tailleGrille), count: nombreDeJoueur)
         self.centre = Array(repeating: nil, count: nombreDeJoueur)
         self.paquet = Paquet(nombreDeJoueur: nombreDeJoueur)
     }
 
-    /**
-     Démarre la partie en créant les joueurs, distribuant les cartes et gérant les tours de jeu.
-     */
     mutating func start() {
         créationDesJoueurs()
         distributionDesCartes()
@@ -90,46 +50,34 @@ struct Partie: PartieProtocol {
         print("Game over :)")
     }
 
-    /**
-     Crée les joueurs en demandant leurs noms à l'utilisateur.
-     */
     mutating func créationDesJoueurs() {
         let noms: [String] = demanderNomJoueurs(nombreDeJoueur: nombreDeJoueur)
-        for nom: String in noms{
-            let joueur: Joueur = Joueur(nom: nom, tailleGrille: tailleGrille)
-            self.joueurs.append(joueur)
+        for i: Int in 0..<nombreDeJoueur {
+            joueurs[i].nom = noms[i]
         }
     }
 
-    /**
-     Distribue les cartes du paquet aux joueurs en remplissant leurs grilles.
-     */
     mutating func distributionDesCartes() {
         for index: Int in joueurs.indices{
             for i: Int in 0..<tailleGrille{
                 for j: Int in 0..<tailleGrille{
-                    joueurs[index].grille[i][j] = paquet.piocher() 
+                    let carte: Carte = paquet.piocher()
+                    joueurs[index].setCarte(x: i, y: j, carte: carte)
                 }
             }
         }
     }
 
-    /**
-     Affiche les grilles de tous les joueurs.
-     */
     func afficherGrilles() {
         for joueur: Joueur in joueurs{
-            afficherGrilleJoueur(joueur: joueur)   
+            afficherGrilleJoueur(joueur: joueur, tailleGrille: tailleGrille)   
         }
     }
 
-    /**
-     Permet aux joueurs de sélectionner une carte de leur grille et la place au centre.
-     */
     mutating func selectionCarte() {
         for index: Int in joueurs.indices {
             let joueur: Joueur = joueurs[index]
-            afficherGrilleJoueur(joueur: joueur)
+            afficherGrilleJoueur(joueur: joueur, tailleGrille: tailleGrille)
 
             var carte: Carte
             repeat {
@@ -148,9 +96,6 @@ struct Partie: PartieProtocol {
         }
     }
 
-    /**
-     Détermine l'ordre des joueurs en fonction des cartes sélectionnées et réarrange la liste des joueurs.
-     */
     mutating func determineOrdre() {
         var listeNum: [Int] = []
         for carte: Carte? in centre {
@@ -173,9 +118,6 @@ struct Partie: PartieProtocol {
         afficherPremierJoueur(joueur: joueurs[0])
     }
 
-    /**
-     Permet aux joueurs de prendre une carte du centre et de l'insérer dans leur grille.
-     */
     mutating func prendreCarte(){
         var listeNum : [Int?] = []
         for carte: Carte? in centre {
@@ -195,18 +137,15 @@ struct Partie: PartieProtocol {
             else if ligne == tailleGrille - 1 { haut = false }
             if col == 0 { droite = false }
             else if col == tailleGrille - 1 { gauche = false }
-            afficheGrilleAvecFleches(grille: joueur.grille, ligne: ligne, col: col, haut: haut, bas: bas, gauche: gauche, droite: droite)
+            afficheGrilleAvecFleches(joueur: joueur,tailleGrille: self.tailleGrille, ligne: ligne, col: col, haut: haut, bas: bas, gauche: gauche, droite: droite)
             let direction: String = demanderDirection(nom: joueur.nom, haut: haut, bas: bas, gauche: gauche, droite: droite)
             joueur.insererCarte(carte: carte, direction: direction, ligne: ligne, col: col)
-            afficherGrilleJoueur(joueur: joueur)
+            afficherGrilleJoueur(joueur: joueur, tailleGrille: tailleGrille)
             joueurs[indexJoueur] = joueur
             indexJoueur += 1
         }
     }
 
-    /**
-     Change l'ordre des joueurs pour le tour suivant en déplaçant le premier joueur à la fin de la liste.
-     */
     mutating func changeOrdre() {
         let joueur: Joueur = joueurs.removeFirst()
         joueurs.append(joueur)
