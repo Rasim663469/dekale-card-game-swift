@@ -1,8 +1,8 @@
 protocol ProtocolCarte {
-
     var numero: Int { get set }
     var estRetournée: Bool { get set }
 
+    mutating func retourne()
 }
 
 struct Carte: ProtocolCarte {
@@ -14,5 +14,8 @@ struct Carte: ProtocolCarte {
         estRetournée = false
     }
 
+    mutating func retourne(){
+        self.estRetournée = true
+    }
     
 }
