@@ -1,3 +1,4 @@
+//Protocol du type Joueur
 protocol ProtocolJoueur {
     var nom: String { get set }
     var score: Int { get set }
@@ -9,6 +10,7 @@ protocol ProtocolJoueur {
     func getCarte(x: Int, y: Int) -> Carte?
 }
 
+//Structure du type Joueur
 struct Joueur: ProtocolJoueur {
     var grille: [[Carte?]]
 

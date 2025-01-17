@@ -37,14 +37,14 @@ func demanderNombreJoueur() -> Int {
 }
 
 func demanderNomJoueurs(nombreDeJoueur: Int) -> [String] {
-    var nomsJoueurs: [String] = []
+        var nomsJoueurs: [String] = []
 
-    for i: Int in 1...nombreDeJoueur {
-        let nom: String = demanderNomJoueur(numeroJoueur: i)
-        nomsJoueurs.append(nom)
-    }
+        for i: Int in 1...nombreDeJoueur {
+            let nom: String = demanderNomJoueur(numeroJoueur: i)
+            nomsJoueurs.append(nom)
+        }
 
-    return nomsJoueurs
+        return nomsJoueurs
 }
 
 private func demanderNomJoueur(numeroJoueur: Int) -> String {
