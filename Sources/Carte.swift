@@ -16,7 +16,6 @@ struct Carte: ProtocolCarte {
         estRetournée = true
     }
 
-    //Méthode pour retourner la carte
     mutating func retourne(){
         self.estRetournée = true
     }

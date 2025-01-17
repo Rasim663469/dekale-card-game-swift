@@ -1,0 +1,15 @@
+{
+  "originHash" : "6f0f5f1c6be14afc2a80f507a19bf1618644a1c97ba0bb81bdddd4e0524a5981",
+  "pins" : [
+    {
+      "identity" : "colorizeswift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/mtynior/ColorizeSwift",
+      "state" : {
+        "revision" : "4e7daa138510b77a3cce9f6a31a116f8536347dd",
+        "version" : "1.7.0"
+      }
+    }
+  ],
+  "version" : 3
+}
