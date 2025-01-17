@@ -11,11 +11,10 @@ struct Carte: ProtocolCarte {
 
     init(numero: Int){
         self.numero = numero
-        estRetournée = false
+        self.estRetournée = false
     }
 
     mutating func retourne(){
-        self.estRetournée = true
+        self.estRetournée.toggle()
     }
-    
 }

@@ -22,6 +22,9 @@ struct Joueur: ProtocolJoueur {
     }
 
     mutating func retirerCarte(x: Int, y: Int) {
+        guard x >= 0 && x < grille.count && y >= 0 && y < grille[x].count else {
+            fatalError("Indices hors limites")
+        }
         self.grille[x][y] = nil
     }
 
@@ -41,13 +44,19 @@ struct Joueur: ProtocolJoueur {
             x += 1
         }
         
-        guard let positionVide: (Int, Int) = positionVide else {
+        if let positionVide: (Int, Int) = positionVide {
+            return positionVide
+        } else {
             fatalError("Pas de position vide")
         }
-        return positionVide
     }
 
     mutating func insererCarte(carte: Carte, direction: String, ligne: Int, col: Int) {
+
+        guard ligne >= 0 && ligne < grille.count && col >= 0 && col < grille[ligne].count else {
+            fatalError("Indices hors limites")
+        }
+        
         switch direction {
             case "haut":
                 for i: Int in stride(from: ligne, to: grille.count-1, by: 1) {
@@ -83,7 +92,9 @@ struct Joueur: ProtocolJoueur {
         
         for x: Int in 0..<grille.count {
             for y: Int in 0..<grille[x].count {
-                let carte: Carte = grille[x][y]!
+                guard let carte: Carte = grille[x][y] else {
+                    fatalError("Carte invalide")
+                }
                 var scoreNul: Bool = false
                 
                 if x > 0, let aboveCarte: Carte = grille[x-1][y], aboveCarte.numero == carte.numero {
@@ -109,6 +120,9 @@ struct Joueur: ProtocolJoueur {
     }
 
     mutating func setCarte(ligne: Int, col: Int, carte: Carte) {
+        guard ligne >= 0 && ligne < grille.count && col >= 0 && col < grille[ligne].count else {
+            fatalError("Indices hors limites")
+        }
         grille[ligne][col] = carte
     }
 }
