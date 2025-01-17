@@ -6,6 +6,8 @@ protocol ProtocolJoueur {
     func getPositionVide() -> (Int, Int)
     mutating func insererCarte(carte: Carte, direction: String, ligne: Int, col: Int)
     func getCarte(ligne: Int, col: Int) -> Carte?
+    mutating func calculerScore()
+    mutating func setCarte(ligne: Int, col: Int, carte: Carte)
 }
 
 struct Joueur: ProtocolJoueur {
@@ -29,19 +31,19 @@ struct Joueur: ProtocolJoueur {
     }
 
     func getPositionVide() -> (Int, Int) {
-        var x: Int = 0
-        var y: Int = 0
+        var ligne: Int = 0
+        var col: Int = 0
         var positionVide: (Int, Int)? = nil
         
-        while x < grille.count && positionVide == nil {
-            y = 0
-            while y < grille[x].count && positionVide == nil {
-                if grille[x][y] == nil {
-                    positionVide = (x, y)
+        while ligne < grille.count && positionVide == nil {
+            col = 0
+            while col < grille.count && positionVide == nil {
+                if grille[ligne][col] == nil {
+                    positionVide = (ligne, col)
                 }
-                y += 1
+                col += 1
             }
-            x += 1
+            ligne += 1
         }
         
         if let positionVide: (Int, Int) = positionVide {
