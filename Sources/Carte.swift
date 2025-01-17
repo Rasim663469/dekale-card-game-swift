@@ -1,5 +1,5 @@
 protocol ProtocolCarte {
-    var numero: Int { get set }
+    var numero: Int { get }
     var estRetournée: Bool { get set }
 
     mutating func retourne()

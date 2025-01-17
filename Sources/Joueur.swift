@@ -5,7 +5,7 @@ protocol ProtocolJoueur {
     mutating func retirerCarte(x: Int, y: Int)
     func getPositionVide() -> (Int, Int)
     mutating func insererCarte(carte: Carte, direction: String, ligne: Int, col: Int)
-    func getCarte(x: Int, y: Int) -> Carte?
+    func getCarte(ligne: Int, col: Int) -> Carte?
 }
 
 struct Joueur: ProtocolJoueur {
@@ -41,7 +41,10 @@ struct Joueur: ProtocolJoueur {
             x += 1
         }
         
-        return positionVide!
+        guard let positionVide: (Int, Int) = positionVide else {
+            fatalError("Pas de position vide")
+        }
+        return positionVide
     }
 
     mutating func insererCarte(carte: Carte, direction: String, ligne: Int, col: Int) {
@@ -71,8 +74,8 @@ struct Joueur: ProtocolJoueur {
         }
     }
 
-    func getCarte(x: Int, y: Int) -> Carte? {
-        return grille[x][y]
+    func getCarte(ligne: Int, col: Int) -> Carte? {
+        return grille[ligne][col]
     }
 
     mutating func calculerScore() {
@@ -105,7 +108,7 @@ struct Joueur: ProtocolJoueur {
         self.score = score
     }
 
-    mutating func setCarte(x: Int, y: Int, carte: Carte) {
-        grille[x][y] = carte
+    mutating func setCarte(ligne: Int, col: Int, carte: Carte) {
+        grille[ligne][col] = carte
     }
 }

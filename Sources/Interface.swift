@@ -69,7 +69,7 @@ func afficherGrilleJoueur(joueur: Joueur, tailleGrille: Int) {
     
     for ligne: Int in 0..<tailleGrille {
         for col: Int in 0..<tailleGrille {
-            if let carte: Carte = joueur.getCarte(x: ligne, y: col) {
+            if let carte: Carte = joueur.getCarte(ligne: ligne, col: col) {
                 if carte.numero == 10 {
                     print(carte.estRetournée ? "X " : "* ", terminator: "")
                 } else {
@@ -153,7 +153,7 @@ func afficheGrilleAvecFleches(joueur: Joueur, tailleGrille: Int, ligne: Int, col
     
     for l:Int in 0..<tailleGrille {
         for c:Int in 0..<tailleGrille {
-            if let carte: Carte = joueur.getCarte(x: l, y: c) {
+            if let carte: Carte = joueur.getCarte(ligne: l, col: c) {
                 let carteAffichage: String = carte.numero == 10 ? "X" : "\(carte.numero)"
                 if l == ligne && c == 0 && droite {
                     print(carte.estRetournée ? "→\(carteAffichage)" : "→*", terminator: "")

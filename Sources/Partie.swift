@@ -46,8 +46,6 @@ struct Partie: PartieProtocol {
             joueurs[index].calculerScore()
             printScore(joueur: joueurs[index])
         }
-
-        print("Game over :)")
     }
 
     mutating func créationDesJoueurs() {
@@ -62,7 +60,7 @@ struct Partie: PartieProtocol {
             for i: Int in 0..<tailleGrille{
                 for j: Int in 0..<tailleGrille{
                     let carte: Carte = paquet.piocher()
-                    joueurs[index].setCarte(x: i, y: j, carte: carte)
+                    joueurs[index].setCarte(ligne: i, col: j, carte: carte)
                 }
             }
         }
@@ -82,9 +80,9 @@ struct Partie: PartieProtocol {
             var carte: Carte
             repeat {
                 let (x, y): (Int, Int) = demanderCarteGrille(joueur: joueur, tailleDeGrille: tailleGrille)
-                carte = joueurs[index].getCarte(x: x - 1, y: y - 1)!
+                carte = joueurs[index].getCarte(ligne: x - 1, col: y - 1)!
                 if carte.estRetournée {
-                    printColor("Carte déjà retournée", color: "red")
+                    printColor("Carte déjà retournée", color: "rouge")
                 }
                 else {
                     joueurs[index].retirerCarte(x: x - 1, y: y - 1)
@@ -118,31 +116,31 @@ struct Partie: PartieProtocol {
         afficherPremierJoueur(joueur: joueurs[0])
     }
 
-    mutating func prendreCarte(){
-        var listeNum : [Int?] = []
-        for carte: Carte? in centre {
-            listeNum.append(carte!.numero)
-        }
-        var indexJoueur: Int = 0
-        for var joueur: Joueur in joueurs {
+    mutating func prendreCarte() {
+        var listeNum: [Int?] = centre.map { $0!.numero }
+        
+        for (indexJoueur, var joueur) in joueurs.enumerated() {
             afficherCentre(centre: self.centre)
             let numCarte: Int = demanderCarteCentre(joueur: joueur, centre: listeNum)
             let indice: Int = listeNum.firstIndex(of: numCarte)!
             let carte: Carte = centre[indice]!
             self.centre[indice] = nil
             listeNum[indice] = nil
-            let(ligne, col) = joueur.getPositionVide()
-            var haut: Bool = true, bas: Bool = true, gauche: Bool = true, droite: Bool = true
-            if ligne == 0 { bas = false }
-            else if ligne == tailleGrille - 1 { haut = false }
-            if col == 0 { droite = false }
-            else if col == tailleGrille - 1 { gauche = false }
-            afficheGrilleAvecFleches(joueur: joueur,tailleGrille: self.tailleGrille, ligne: ligne, col: col, haut: haut, bas: bas, gauche: gauche, droite: droite)
-            let direction: String = demanderDirection(nom: joueur.nom, haut: haut, bas: bas, gauche: gauche, droite: droite)
+            
+            let (ligne, col) = joueur.getPositionVide()
+            var directions = (haut: true, bas: true, gauche: true, droite: true)
+            
+            if ligne == 0 { directions.bas = false }
+            else if ligne == tailleGrille - 1 { directions.haut = false }
+            if col == 0 { directions.droite = false }
+            else if col == tailleGrille - 1 { directions.gauche = false }
+            
+            afficheGrilleAvecFleches(joueur: joueur, tailleGrille: self.tailleGrille, ligne: ligne, col: col, haut: directions.haut, bas: directions.bas, gauche: directions.gauche, droite: directions.droite)
+            let direction: String = demanderDirection(nom: joueur.nom, haut: directions.haut, bas: directions.bas, gauche: directions.gauche, droite: directions.droite)
+            
             joueur.insererCarte(carte: carte, direction: direction, ligne: ligne, col: col)
             afficherGrilleJoueur(joueur: joueur, tailleGrille: tailleGrille)
             joueurs[indexJoueur] = joueur
-            indexJoueur += 1
         }
     }
 
