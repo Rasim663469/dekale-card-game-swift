@@ -4,20 +4,21 @@
 func demanderTailleGrille() -> Int {
     var tailleGrille: Int? = nil
     
-    // Boucle jusqu'à ce qu'un nombre valide soit saisi
     while tailleGrille == nil {
         print()
         print("Entrez la taille de la grille (3 ou 4): ", terminator: "")
         
-        // Lire l'entrée de l'utilisateur
         if let input: String = readLine(), let nombre: Int = Int(input), nombre >= 3 && nombre <= 4 {
             tailleGrille = nombre
         } else {
-            printColor("Entrée invalide", color: "red")
+            printColor("Entrée invalide", color: "rouge")
         }
     }
     
-    return tailleGrille!
+    guard let tailleGrille: Int = tailleGrille else {
+        fatalError("Taille de grille vide")
+    }
+    return tailleGrille
 }
 
 // Fonction pour demander le nombre de joueurs
@@ -30,15 +31,17 @@ func demanderNombreJoueur() -> Int {
         print()
         print("Entrez le nombre de joueur (2 ou 4): ", terminator: "")
         
-        // Lire l'entrée de l'utilisateur
         if let input: String = readLine(), let nombre: Int = Int(input), nombre >= 2 && nombre <= 4 {
             nombreDeJoueur = nombre
         } else {
-            printColor("Entrée invalide", color: "red")
+            printColor("Entrée invalide", color: "rouge")
         }
     }
     
-    return nombreDeJoueur!
+    guard let nombreDeJoueur: Int = nombreDeJoueur else {
+        fatalError("Nombre de joueur vide")
+    }
+    return nombreDeJoueur
 }
 
 // Fonction pour demander les noms des joueurs
@@ -64,29 +67,32 @@ private func demanderNomJoueur(numeroJoueur: Int) -> String {
     while nom == nil || nom!.isEmpty {
         print()
         print("Entrez le nom du joueur numéro \(numeroJoueur): ", terminator: "")
-        
-        // Lire l'entrée de l'utilisateur
+                
         if let input: String = readLine(), !input.isEmpty {
             nom = input
         } else {
-            printColor("Entrée invalide", color: "red")
+            printColor("Entrée invalide", color: "rouge")
         }
     }
     
-    return nom!
+    guard let nom: String = nom else {
+        fatalError("Nom invalide")
+    }
+    return nom
 }
 
-// Fonction pour afficher la grille d'un joueur
-// - Paramètre : joueur (Joueur) - Le joueur dont la grille doit être affichée.
-func afficherGrilleJoueur(joueur: Joueur) {
+func afficherGrilleJoueur(joueur: Joueur, tailleGrille: Int) {
     print()
-    print("Grille de \(joueur.nom)")
-
-    for ligne in joueur.grille {
-        for carte in ligne {
-            if let carte = carte {
-                // Affiche "X" pour 10, sinon le numéro de la carte ou "*" si non retournée
-                print(carte.estRetournée ? "\(carte.numero == 10 ? "X" : "\(carte.numero)") " : "* ", terminator: "")
+    print("Grille de " + joueur.nom)
+    
+    for ligne: Int in 0..<tailleGrille {
+        for col: Int in 0..<tailleGrille {
+            if let carte: Carte = joueur.getCarte(ligne: ligne, col: col) {
+                if carte.numero == 10 {
+                    print(carte.estRetournée ? "X " : "* ", terminator: "")
+                } else {
+                    print(carte.estRetournée ? "\(carte.numero) " : "* ", terminator: "")
+                }
             } else {
                 print("  ", terminator: "")
             }
@@ -107,18 +113,21 @@ func demanderCarteGrille(joueur: Joueur, tailleDeGrille: Int) -> (Int, Int) {
         print()
         print("\(joueur.nom), entrez les coordonnées (entre 1 et \(tailleDeGrille)) comme tel: numéro_ligne numéro_colonne : ", terminator: "")
 
-        if let input = readLine() {
-            let valeurs = input.split(separator: " ").compactMap { Int($0) }
+        if let input: String = readLine() {
+            let valeurs: [Int] = input.split(separator: " ").compactMap { Int($0) }
 
             if valeurs.count == 2, (1...tailleDeGrille).contains(valeurs[0]), (1...tailleDeGrille).contains(valeurs[1]) {
                 position = (valeurs[0], valeurs[1])
             } else {
-                printColor("Coordonnées invalides. Veuillez réessayer.", color: "red")
+                printColor("Coordonnées invalides. Veuillez réessayer.", color: "rouge")
             }
         }
     }
 
-    return position!
+    guard let position: (Int, Int) = position else {
+        fatalError("Position vide")
+    }
+    return position
 }
 
 // Fonction pour afficher les cartes disponibles au centre
@@ -158,28 +167,55 @@ func afficherPremierJoueur(joueur: Joueur) {
 // - Retour : Numéro de la carte choisie (Int).
 func demanderCarteCentre(joueur: Joueur, centre: [Int?]) -> Int {
     var numCarte: Int? = nil
-
+    
     while numCarte == nil {
         print()
-        print("\(joueur.nom), choisissez une carte parmi celles disponibles : ", terminator: "")
-
-        if let input = readLine(), let nombre = Int(input), centre.contains(nombre) {
+        print("\(joueur.nom), choisissez une carte parmis celles disponibles: ", terminator: "")
+        
+        if let input: String = readLine(), let nombre: Int = Int(input), centre.contains(nombre) {
             numCarte = nombre
         } else {
-            printColor("Entrée invalide", color: "red")
+            printColor("Entrée invalide", color: "rouge")
         }
     }
-
-    return numCarte!
+    
+    guard let numCarte: Int = numCarte else {
+        fatalError("Carte vide")
+    }
+    return numCarte
 }
 
-// Fonction pour afficher la grille avec des flèches
-// - Paramètres :
-//   - grille ([[Carte?]]) - Grille à afficher.
-//   - ligne, col (Int) - Coordonnées de la flèche.
-//   - haut, bas, gauche, droite (Bool) - Directions disponibles.
-func afficheGrilleAvecFleches(grille: [[Carte?]], ligne: Int, col: Int, haut: Bool, bas: Bool, gauche: Bool, droite: Bool) {
-    // Logique d'affichage avec les flèches, comme indiqué.
+func afficheGrilleAvecFleches(joueur: Joueur, tailleGrille: Int, ligne: Int, col: Int, haut: Bool, bas: Bool, gauche: Bool, droite: Bool){
+    
+    var printLigne: String = String(repeating: " ", count: 2*col + 1)
+    
+    if bas { printLigne += "↓" }
+    else { printLigne += " " }
+    print(printLigne)
+    
+    for l:Int in 0..<tailleGrille {
+        for c:Int in 0..<tailleGrille {
+            if let carte: Carte = joueur.getCarte(ligne: l, col: c) {
+                let carteAffichage: String = carte.numero == 10 ? "X" : "\(carte.numero)"
+                if l == ligne && c == 0 && droite {
+                    print(carte.estRetournée ? "→\(carteAffichage)" : "→*", terminator: "")
+                } else if l == ligne && c == tailleGrille - 1 && gauche {
+                    print(carte.estRetournée ? " \(carteAffichage)←" : " *←", terminator: "")
+                } else {
+                    print(carte.estRetournée ? " \(carteAffichage)" : " *", terminator: "")
+                }
+            } else {
+                print("  ", terminator: "")
+            }
+        }
+        print("")
+    }
+
+    printLigne = String(repeating: " ", count: 2*col + 1)
+    
+    if haut { printLigne += "↑" }
+    else { printLigne += " " }
+    print(printLigne)
 }
 
 // Fonction pour demander une direction à l'utilisateur
@@ -189,27 +225,42 @@ func afficheGrilleAvecFleches(grille: [[Carte?]], ligne: Int, col: Int, haut: Bo
 // - Retour : La direction choisie (String).
 func demanderDirection(nom: String, haut: Bool, bas: Bool, gauche: Bool, droite: Bool) -> String {
     var direction: String? = nil
-
+    
     while direction == nil {
         print()
-        print("\(nom), entrez la direction (haut, bas, gauche, droite) suivant le sens de la flèche : ", terminator: "")
-
-        if let input = readLine() {
+        print("\(nom), entrez la direction (haut, bas, gauche, droite) suivant le sens de la flèche: ", terminator: "")
+        
+        if let input: String = readLine() {
             switch input {
             case "haut" where haut, "bas" where bas, "gauche" where gauche, "droite" where droite:
                 direction = input
-            default:
-                printColor("Entrée invalide ou direction indisponible.", color: "red")
+            case "haut": printColor("Vous ne pouvez pas l'insérer par le haut", color: "rouge")
+            case "gauche": printColor("Vous ne pouvez pas l'insérer par la gauche", color: "rouge")
+            case "droite": printColor("Vous ne pouvez pas l'insérer par la droite", color: "rouge")
+            case "bas": printColor("Vous ne pouvez pas l'insérer par le bas", color: "rouge")
+            default: printColor("Entrée invalide", color: "rouge")
             }
         }
     }
 
-    return direction!
+    guard let direction: String = direction else {
+        fatalError("Direction vide")
+    }
+    return direction
 }
 
 // Fonction pour afficher le score d'un joueur
 // - Paramètre : joueur (Joueur) - Le joueur dont le score doit être affiché.
 func printScore(joueur: Joueur) {
     print()
-    print("Score de \(joueur.nom) : \(joueur.score)")
+    print("Score de \(joueur.nom): \(joueur.score)")
+}
+
+func printOrdre(joueurs: [Joueur]) {
+    print()
+    print("Ordre des joueurs: ", terminator: "")
+    for joueur: Joueur in joueurs {
+        print(joueur.nom, terminator: ", ")
+    }
+    print()
 }

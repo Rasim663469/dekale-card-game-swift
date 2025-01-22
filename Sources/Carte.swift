@@ -4,10 +4,16 @@
 // - Une carte doit avoir un numéro unique (Int).
 // - Une carte doit avoir un état "retournée" (Bool) qui indique si elle est face visible ou non.
 protocol ProtocolCarte {
-    var numero: Int { get set }  // Le numéro de la carte.
-    var estRetournée: Bool { get set }  // Indique si la carte est retournée (true) ou face visible (false).
+    // Le numéro de la carte
+    var numero: Int { get }
+    
+    // Indique si la carte est retournée ou non
+    // true: numero de la carte visible
+    // false: numero de la carte non visible
+    var estRetournée: Bool { get }
 
-    mutating func retourne()  // Méthode pour changer l'état de la carte (retourner).
+    // Méthode pour retourner la carte (changer son état de retournée à non retournée et vice versa)
+    mutating func retourne()
 }
 
 // Structure du type Carte
@@ -19,20 +25,12 @@ struct Carte: ProtocolCarte {
     var numero: Int  // Numéro unique de la carte.
     var estRetournée: Bool  // État de la carte, par défaut face visible.
 
-    // Initialisateur de la carte
-    // - Paramètre :
-    //   - numero : Le numéro attribué à la carte.
-    // - Préconditions :
-    //   - `numero` doit être un entier valide.
-    init(numero: Int) {
-        self.numero = numero  // Attribution du numéro à la carte.
-        estRetournée = true  // Par défaut, la carte est retournée (non visible).
+    init(numero: Int){
+        self.numero = numero
+        self.estRetournée = false
     }
 
-    // Méthode pour retourner la carte
-    // Cette méthode change l'état de la carte à "retournée" (true).
-    // - Préconditions : La carte doit exister avec des propriétés valides.
-    mutating func retourne() {
-        self.estRetournée = true  // Définit l'état de la carte comme "retournée".
+    mutating func retourne(){
+        self.estRetournée.toggle()
     }
 }

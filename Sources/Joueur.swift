@@ -1,23 +1,52 @@
 // Protocol du type Joueur
 // Définit les propriétés et méthodes nécessaires pour un joueur.
 protocol ProtocolJoueur {
-    var nom: String { get set }          // Nom du joueur
-    var score: Int { get set }           // Score du joueur
-    var grille: [[Carte?]] { get set }   // Grille du joueur, contenant des cartes ou des valeurs nulles
+    // Le nom du joueur
+    var nom: String { get }
+    
+    // Le score du joueur, qui peut être modifié
+    var score: Int { get set }
 
-    mutating func retirerCarte(x: Int, y: Int) // Retire une carte de la grille à une position donnée
-    func getPositionVide() -> (Int, Int)       // Retourne la première position vide dans la grille
-    mutating func insererCarte(carte: Carte, direction: String, ligne: Int, col: Int) 
-    // Insère une carte dans la grille selon une direction donnée et les coordonnées
-    func getCarte(x: Int, y: Int) -> Carte?    // Récupère une carte à une position donnée dans la grille
+    // Méthode pour retirer une carte de la main ou du plateau du joueur aux coordonnées spécifiées
+    // - Paramètres:
+    //   - ligne: La ligne de la carte à retirer
+    //   - col: La colonne de la carte à retirer
+    mutating func retirerCarte(ligne: Int, col: Int)
+    
+    // Méthode pour obtenir la position d'un emplacement vide sur le plateau du joueur
+    // - Retourne: Un tuple contenant les coordonnées (x, y) de la position vide
+    func getPositionVide() -> (Int, Int)
+    
+    // Méthode pour insérer une carte dans la main ou sur le plateau du joueur dans une direction et une position spécifiées
+    // - Paramètres:
+    //   - carte: La carte à insérer
+    //   - direction: La direction dans laquelle insérer la carte (par exemple, "gauche", "droite", "haut", "bas")
+    //   - ligne: La ligne où la carte doit être insérée
+    //   - col: La colonne où la carte doit être insérée
+    mutating func insererCarte(carte: Carte, direction: String, ligne: Int, col: Int)
+    
+    // Méthode pour obtenir une carte du plateau du joueur aux coordonnées spécifiées
+    // - Paramètres:
+    //   - ligne: La ligne de la carte à récupérer
+    //   - col: La colonne de la carte à récupérer
+    // - Retourne: La carte aux coordonnées spécifiées, ou nil s'il n'y a pas de carte
+    func getCarte(ligne: Int, col: Int) -> Carte?
+    
+    // Méthode pour calculer le score du joueur en fonction de l'état actuel de son plateau ou de sa main
+    mutating func calculerScore()
+    
+    // Méthode pour placer une carte à une position spécifique sur le plateau du joueur
+    // - Paramètres:
+    //   - ligne: La ligne où la carte doit être placée
+    //   - col: La colonne où la carte doit être placée
+    //   - carte: La carte à placer à la position spécifiée
+    mutating func setCarte(ligne: Int, col: Int, carte: Carte)
 }
 
 // Structure du type Joueur
 // Implémente le protocole `ProtocolJoueur`, représentant un joueur avec une grille, un nom et un score.
 struct Joueur: ProtocolJoueur {
-    var grille: [[Carte?]]  // La grille du joueur, initialisée avec des cases vides
-    var nom: String         // Nom du joueur
-    var score: Int          // Score du joueur
+    private var grille: [[Carte?]]
 
     // Initialiseur du joueur
     // - Paramètres :
@@ -25,39 +54,41 @@ struct Joueur: ProtocolJoueur {
     //   - tailleGrille : Taille de la grille carrée à créer.
     init(nom: String, tailleGrille: Int) {
         self.nom = nom
-        self.score = 0 // Initialisation du score à 0
-        // Crée une grille carrée de la taille spécifiée, remplie de valeurs nulles.
+        self.score = 0
         self.grille = Array(repeating: Array(repeating: nil, count: tailleGrille), count: tailleGrille)
     }
 
-    // Retire une carte de la grille à une position donnée
-    // - Paramètres :
-    //   - x : Ligne de la carte.
-    //   - y : Colonne de la carte.
-    mutating func retirerCarte(x: Int, y: Int) {
-        self.grille[x][y] = nil // Remplace la carte par `nil`.
+    mutating func retirerCarte(ligne: Int, col: Int) {
+        guard ligne >= 0 && ligne < grille.count && col >= 0 && col < grille[ligne].count else {
+            fatalError("Indices hors limites")
+        }
+        self.grille[ligne][col] = nil
     }
 
     // Trouve la première position vide dans la grille
     // - Retour : Coordonnées de la première case vide sous forme de tuple (Int, Int).
     // - Préconditions : La grille doit contenir au moins une case vide.
     func getPositionVide() -> (Int, Int) {
-        var x: Int = 0
-        var y: Int = 0
+        var ligne: Int = 0
+        var col: Int = 0
         var positionVide: (Int, Int)? = nil
         
-        while x < grille.count && positionVide == nil {
-            y = 0 // Réinitialise y pour chaque ligne
-            while y < grille[x].count && positionVide == nil {
-                if grille[x][y] == nil {
-                    positionVide = (x, y)
+        while ligne < grille.count && positionVide == nil {
+            col = 0
+            while col < grille.count && positionVide == nil {
+                if grille[ligne][col] == nil {
+                    positionVide = (ligne, col)
                 }
-                y += 1
+                col += 1
             }
-            x += 1
+            ligne += 1
         }
         
-        return positionVide!
+        if let positionVide: (Int, Int) = positionVide {
+            return positionVide
+        } else {
+            fatalError("Pas de position vide")
+        }
     }
 
     // Insère une carte dans la grille selon une direction donnée
@@ -68,39 +99,39 @@ struct Joueur: ProtocolJoueur {
     // - Préconditions : 
     //   - `direction` doit être l'une des valeurs valides.
     mutating func insererCarte(carte: Carte, direction: String, ligne: Int, col: Int) {
+
+        guard ligne >= 0 && ligne < grille.count && col >= 0 && col < grille[ligne].count else {
+            fatalError("Indices hors limites")
+        }
+        
         switch direction {
-        case "haut":
-            for i in stride(from: ligne, to: grille.count - 1, by: 1) {
-                grille[i][col] = grille[i + 1][col]
-            }
-            grille[grille.count - 1][col] = carte
-        case "bas":
-            for i in stride(from: ligne, to: 0, by: -1) {
-                grille[i][col] = grille[i - 1][col]
-            }
-            grille[0][col] = carte
-        case "gauche":
-            for i in stride(from: col, to: grille.count - 1, by: 1) {
-                grille[ligne][i] = grille[ligne][i + 1]
-            }
-            grille[ligne][grille.count - 1] = carte
-        case "droite":
-            for i in stride(from: col, to: 0, by: -1) {
-                grille[ligne][i] = grille[ligne][i - 1]
-            }
-            grille[ligne][0] = carte
-        default:
-            fatalError("Invalid direction provided to insererCarte")
+            case "haut":
+                for i: Int in stride(from: ligne, to: grille.count-1, by: 1) {
+                    grille[i][col] = grille[i+1][col]
+                }
+                grille[grille.count-1][col] = carte
+            case "bas":
+                for i: Int in stride(from: ligne, to: 0, by: -1) {
+                    grille[i][col] = grille[i-1][col]
+                }
+                grille[0][col] = carte
+            case "gauche":
+                for i: Int in stride(from: col, to: grille.count-1, by: 1) {
+                    grille[ligne][i] = grille[ligne][i+1]
+                }
+                grille[ligne][grille.count-1] = carte
+            case "droite":
+                for i: Int in stride(from: col, to: 0, by: -1) {
+                    grille[ligne][i] = grille[ligne][i-1]
+                }
+                grille[ligne][0] = carte
+            default:
+                fatalError("direction invalide")
         }
     }
 
-    // Récupère une carte dans la grille
-    // - Paramètres :
-    //   - x : Ligne de la carte.
-    //   - y : Colonne de la carte.
-    // - Retour : La carte à la position donnée ou `nil` si la case est vide.
-    func getCarte(x: Int, y: Int) -> Carte? {
-        return grille[x][y]
+    func getCarte(ligne: Int, col: Int) -> Carte? {
+        return grille[ligne][col]
     }
 
     // Calcule le score du joueur en fonction des cartes dans la grille
@@ -108,22 +139,23 @@ struct Joueur: ProtocolJoueur {
     mutating func calculerScore() {
         var score: Int = 0
         
-        for x in 0..<grille.count {
-            for y in 0..<grille[x].count {
-                let carte = grille[x][y]!
-                var scoreNul = false
+        for x: Int in 0..<grille.count {
+            for y: Int in 0..<grille[x].count {
+                guard let carte: Carte = grille[x][y] else {
+                    fatalError("Carte invalide")
+                }
+                var scoreNul: Bool = false
                 
-                // Vérifie les cartes adjacentes (haut, bas, gauche, droite)
-                if x > 0, let aboveCarte = grille[x - 1][y], aboveCarte.numero == carte.numero {
+                if x > 0, let aboveCarte: Carte = grille[x-1][y], aboveCarte.numero == carte.numero {
                     scoreNul = true
                 }
-                if x < grille.count - 1, let belowCarte = grille[x + 1][y], belowCarte.numero == carte.numero {
+                if x < grille.count - 1, let belowCarte: Carte = grille[x+1][y], belowCarte.numero == carte.numero {
                     scoreNul = true
                 }
-                if y > 0, let leftCarte = grille[x][y - 1], leftCarte.numero == carte.numero {
+                if y > 0, let leftCarte: Carte = grille[x][y-1], leftCarte.numero == carte.numero {
                     scoreNul = true
                 }
-                if y < grille[x].count - 1, let rightCarte = grille[x][y + 1], rightCarte.numero == carte.numero {
+                if y < grille[x].count - 1, let rightCarte: Carte = grille[x][y+1], rightCarte.numero == carte.numero {
                     scoreNul = true
                 }
                 
@@ -135,5 +167,12 @@ struct Joueur: ProtocolJoueur {
         }
         
         self.score = score
+    }
+
+    mutating func setCarte(ligne: Int, col: Int, carte: Carte) {
+        guard ligne >= 0 && ligne < grille.count && col >= 0 && col < grille[ligne].count else {
+            fatalError("Indices hors limites")
+        }
+        grille[ligne][col] = carte
     }
 }

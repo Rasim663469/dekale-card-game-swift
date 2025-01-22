@@ -1,83 +1,55 @@
-/**
- Protocole définissant les méthodes et propriétés nécessaires pour gérer une partie.
- */
 protocol PartieProtocol {
-
-    /// Taille de la grille de jeu.
-    var tailleGrille: Int { get set }
+    // La taille de la grille de jeu
+    var tailleGrille: Int { get }
     
-    /// Nombre de joueurs participant à la partie.
-    var nombreDeJoueur: Int { get set }
-    
-    /// Liste des joueurs participant à la partie.
-    var joueurs: [Joueur] { get set }
+    // Le nombre de joueurs participant à la partie
+    var nombreDeJoueur: Int { get }
 
-    /// Paquet de cartes utilisé dans la partie.
-    var paquet: Paquet { get set }
-    
-    /// Cartes placées au centre du jeu.
-    var centre: [Carte?] { get set }
-
-    /// Démarre la partie.
+    // Lance la partie
     mutating func start()
-    
-    /// Crée les joueurs pour la partie.
-    mutating func créationDesJoueurs()
-    
-    /// Distribue les cartes aux joueurs.
-    mutating func distributionDesCartes()
-    
-    /// Affiche les grilles de tous les joueurs.
-    func afficherGrilles()
-    
-    /// Permet aux joueurs de sélectionner une carte.
-    mutating func selectionCarte()
-    
-    /// Détermine l'ordre des joueurs en fonction des cartes sélectionnées.
-    mutating func determineOrdre()
-    
-    /// Permet aux joueurs de prendre une carte du centre.
-    mutating func prendreCarte()
-    
-    /// Change l'ordre des joueurs pour le tour suivant.
-    mutating func changeOrdre()
 }
 
-/**
- Structure représentant une partie de jeu, conforme au protocole PartieProtocol.
- */
+// Structure représentant une partie de jeu, conforme au protocole PartieProtocol
 struct Partie: PartieProtocol {
-
+    // La taille de la grille de jeu
     var tailleGrille: Int
+    
+    // Le nombre de joueurs participant à la partie
     var nombreDeJoueur: Int
-    var joueurs: [Joueur]
-    var centre: [Carte?]
-    var paquet: Paquet
+    
+    // Liste des joueurs participant à la partie
+    // joueurs.count == nombreDeJoueur
+    private var joueurs: [Joueur]
+    
+    // Les cartes au centre de la table
+    // centre.count == nombreDeJoueur 
+    private var centre: [Carte?]
+    
+    // Le paquet de cartes utilisé dans la partie
+    private var paquet: Paquet
 
-    /**
-     Initialisation de la partie avec les paramètres demandés à l'utilisateur.
-     */
+    // Initialisation de la partie
     init(){
         self.tailleGrille = demanderTailleGrille()
         self.nombreDeJoueur = demanderNombreJoueur()
-        self.joueurs = []
+        self.joueurs = Array(repeating: Joueur(nom: "", tailleGrille: tailleGrille), count: nombreDeJoueur)
         self.centre = Array(repeating: nil, count: nombreDeJoueur)
         self.paquet = Paquet(nombreDeJoueur: nombreDeJoueur)
     }
 
-    /**
-     Démarre la partie en créant les joueurs, distribuant les cartes et gérant les tours de jeu.
-     */
+    // Méthode pour démarrer la partie
     mutating func start() {
         créationDesJoueurs()
         distributionDesCartes()
         selectionCarte()
         determineOrdre()
+        printOrdre(joueurs: joueurs)
         prendreCarte()
 
         let totalIterations: Int = tailleGrille * tailleGrille - 1
-        for _: Int in 0..<totalIterations {
+        for _ in 0..<totalIterations {
             changeOrdre()
+            printOrdre(joueurs: joueurs)
             selectionCarte()
             prendreCarte()
         }
@@ -86,129 +58,138 @@ struct Partie: PartieProtocol {
             joueurs[index].calculerScore()
             printScore(joueur: joueurs[index])
         }
-
-        print("Game over :)")
     }
 
-    /**
-     Crée les joueurs en demandant leurs noms à l'utilisateur.
-     */
+    // Méthode pour créer les joueurs
     mutating func créationDesJoueurs() {
         let noms: [String] = demanderNomJoueurs(nombreDeJoueur: nombreDeJoueur)
-        for nom: String in noms{
-            let joueur: Joueur = Joueur(nom: nom, tailleGrille: tailleGrille)
-            self.joueurs.append(joueur)
+        for i: Int in 0..<nombreDeJoueur {
+            joueurs[i].nom = noms[i]
         }
     }
 
-    /**
-     Distribue les cartes du paquet aux joueurs en remplissant leurs grilles.
-     */
+    // Méthode pour distribuer les cartes aux joueurs
     mutating func distributionDesCartes() {
-        for index: Int in joueurs.indices{
-            for i: Int in 0..<tailleGrille{
-                for j: Int in 0..<tailleGrille{
-                    joueurs[index].grille[i][j] = paquet.piocher() 
+        for index: Int in joueurs.indices {
+            for i: Int in 0..<tailleGrille {
+                for j: Int in 0..<tailleGrille {
+                    let carte: Carte = paquet.piocher()
+                    joueurs[index].setCarte(ligne: i, col: j, carte: carte)
                 }
             }
         }
     }
 
-    /**
-     Affiche les grilles de tous les joueurs.
-     */
+    // Méthode pour afficher les grilles des joueurs
     func afficherGrilles() {
-        for joueur: Joueur in joueurs{
-            afficherGrilleJoueur(joueur: joueur)   
+        for joueur: Joueur in joueurs {
+            afficherGrilleJoueur(joueur: joueur, tailleGrille: tailleGrille)   
         }
     }
 
-    /**
-     Permet aux joueurs de sélectionner une carte de leur grille et la place au centre.
-     */
+    // Méthode pour sélectionner une carte
     mutating func selectionCarte() {
         for index: Int in joueurs.indices {
             let joueur: Joueur = joueurs[index]
-            afficherGrilleJoueur(joueur: joueur)
+            afficherGrilleJoueur(joueur: joueur, tailleGrille: tailleGrille)
 
             var carte: Carte
             repeat {
                 let (x, y): (Int, Int) = demanderCarteGrille(joueur: joueur, tailleDeGrille: tailleGrille)
-                carte = joueurs[index].getCarte(x: x - 1, y: y - 1)!
+                carte = joueurs[index].getCarte(ligne: x - 1, col: y - 1)!
                 if carte.estRetournée {
-                    printColor("Carte déjà retournée", color: "red")
-                }
-                else {
-                    joueurs[index].retirerCarte(x: x - 1, y: y - 1)
+                    // Autorisé ?
+                    printColor("Carte déjà retournée", color: "rouge")
+                } else {
+                    joueurs[index].retirerCarte(ligne: x - 1, col: y - 1)
                 }
             } while carte.estRetournée
             carte.retourne()
-            printCarte(joueur: joueur , carte: carte)
+            printCarte(joueur: joueur, carte: carte)
             centre[index] = carte
         }
     }
 
-    /**
-     Détermine l'ordre des joueurs en fonction des cartes sélectionnées et réarrange la liste des joueurs.
-     */
+    // Méthode pour déterminer l'ordre des joueurs
     mutating func determineOrdre() {
-        var listeNum: [Int] = []
-        for carte: Carte? in centre {
-            listeNum.append(carte!.numero)
+
+        // On crée une liste des numéros des cartes du centre
+        var listeNum: [Int] = Array(repeating: Int.max, count: nombreDeJoueur)
+        for (index, carte) in centre.enumerated() {
+            guard let carte: Carte = carte else {
+                fatalError("Carte non définie")
+            }
+            listeNum[index] = carte.numero
         }
-        let minNumero: Int = listeNum.min()!
-        var indicesMin: [Int] = []
-        for (index, numero) in listeNum.enumerated() {
-            if numero == minNumero {
-                indicesMin.append(index)
+
+        // On détermine le numéro minimum
+        var count: Int = 1
+        var minNumero: Int = listeNum[0]
+        var index: Int = 0
+        for i: Int in 1..<listeNum.count {
+            if listeNum[i] == minNumero {
+                count += 1
+            } else if listeNum[i] < minNumero {
+                minNumero = listeNum[i]
+                index = i
+                count = 1
             }
         }
-        var indice: Int = indicesMin[0]
-        if indicesMin.count > 1 {
-            indice = indicesMin.randomElement()!
+
+        // Si plusieurs jours on le numéro min, on en prend un au hasard
+        if count > 1 {
+            // Faut faire mieux
+            let joueursAvecMinCarte: [Joueur] = joueurs.enumerated().filter { listeNum[$0.offset] == minNumero }.map { $0.element }
+            if let joueurChoisi: Joueur = joueursAvecMinCarte.randomElement(),
+               let newIndex: Array<Joueur>.Index = joueurs.firstIndex(where: { $0.nom == joueurChoisi.nom }) {
+                index = newIndex
+            }
         }
-        let joueursAvant: [Joueur] = Array(joueurs[0..<indice])
-        let joueursApres: [Joueur] = Array(joueurs[indice..<joueurs.count])
+
+        // Réarrange l'ordre de la liste en placant le joueur qui doit commencer en premier
+        let joueursAvant: [Joueur] = Array(joueurs[0..<index])
+        let joueursApres: [Joueur] = Array(joueurs[index..<joueurs.count])
         joueurs = joueursApres + joueursAvant
         afficherPremierJoueur(joueur: joueurs[0])
     }
 
-    /**
-     Permet aux joueurs de prendre une carte du centre et de l'insérer dans leur grille.
-     */
-    mutating func prendreCarte(){
-        var listeNum : [Int?] = []
-        for carte: Carte? in centre {
-            listeNum.append(carte!.numero)
-        }
-        var indexJoueur: Int = 0
-        for var joueur: Joueur in joueurs {
+    // Méthode pour prendre une carte du centre
+    mutating func prendreCarte() {
+        var listeNum: [Int?] = centre.map { $0!.numero }
+        
+        for (indexJoueur, var joueur) in joueurs.enumerated() {
             afficherCentre(centre: self.centre)
             let numCarte: Int = demanderCarteCentre(joueur: joueur, centre: listeNum)
             let indice: Int = listeNum.firstIndex(of: numCarte)!
             let carte: Carte = centre[indice]!
             self.centre[indice] = nil
             listeNum[indice] = nil
-            let(ligne, col) = joueur.getPositionVide()
-            var haut: Bool = true, bas: Bool = true, gauche: Bool = true, droite: Bool = true
-            if ligne == 0 { bas = false }
-            else if ligne == tailleGrille - 1 { haut = false }
-            if col == 0 { droite = false }
-            else if col == tailleGrille - 1 { gauche = false }
-            afficheGrilleAvecFleches(grille: joueur.grille, ligne: ligne, col: col, haut: haut, bas: bas, gauche: gauche, droite: droite)
-            let direction: String = demanderDirection(nom: joueur.nom, haut: haut, bas: bas, gauche: gauche, droite: droite)
+            
+            let (ligne, col) = joueur.getPositionVide()
+            var directions: (haut: Bool, bas: Bool, gauche: Bool, droite: Bool) = (haut: true, bas: true, gauche: true, droite: true)
+            
+            if ligne == 0 { directions.bas = false }
+            else if ligne == tailleGrille - 1 { directions.haut = false }
+            if col == 0 { directions.droite = false }
+            else if col == tailleGrille - 1 { directions.gauche = false }
+            
+            afficheGrilleAvecFleches(joueur: joueur, tailleGrille: self.tailleGrille, ligne: ligne, col: col, haut: directions.haut, bas: directions.bas, gauche: directions.gauche, droite: directions.droite)
+            let direction: String = demanderDirection(nom: joueur.nom, haut: directions.haut, bas: directions.bas, gauche: directions.gauche, droite: directions.droite)
+            
             joueur.insererCarte(carte: carte, direction: direction, ligne: ligne, col: col)
-            afficherGrilleJoueur(joueur: joueur)
+            afficherGrilleJoueur(joueur: joueur, tailleGrille: tailleGrille)
             joueurs[indexJoueur] = joueur
-            indexJoueur += 1
         }
     }
 
-    /**
-     Change l'ordre des joueurs pour le tour suivant en déplaçant le premier joueur à la fin de la liste.
-     */
+    // Méthode pour changer l'ordre des joueurs
     mutating func changeOrdre() {
-        let joueur: Joueur = joueurs.removeFirst()
-        joueurs.append(joueur)
+        let joueur: Joueur = joueurs[0]
+
+        for index: Int in 0..<joueurs.count - 1 {
+            joueurs[index] = joueurs[index + 1]
+        }
+
+        joueurs[joueurs.count - 1] = joueur
     }
 }
