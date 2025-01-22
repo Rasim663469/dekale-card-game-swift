@@ -1,4 +1,6 @@
 protocol ProtocolPaquet {
+    // Méthode pour piocher une carte du paquet
+    // - Retourne: La carte piochée
     mutating func piocher() -> Carte
 }
 

@@ -1,12 +1,43 @@
 protocol ProtocolJoueur {
+    // Le nom du joueur
     var nom: String { get }
+    
+    // Le score du joueur, qui peut être modifié
     var score: Int { get set }
 
-    mutating func retirerCarte(x: Int, y: Int)
+    // Méthode pour retirer une carte de la main ou du plateau du joueur aux coordonnées spécifiées
+    // - Paramètres:
+    //   - ligne: La ligne de la carte à retirer
+    //   - col: La colonne de la carte à retirer
+    mutating func retirerCarte(ligne: Int, col: Int)
+    
+    // Méthode pour obtenir la position d'un emplacement vide sur le plateau du joueur
+    // - Retourne: Un tuple contenant les coordonnées (x, y) de la position vide
     func getPositionVide() -> (Int, Int)
+    
+    // Méthode pour insérer une carte dans la main ou sur le plateau du joueur dans une direction et une position spécifiées
+    // - Paramètres:
+    //   - carte: La carte à insérer
+    //   - direction: La direction dans laquelle insérer la carte (par exemple, "gauche", "droite", "haut", "bas")
+    //   - ligne: La ligne où la carte doit être insérée
+    //   - col: La colonne où la carte doit être insérée
     mutating func insererCarte(carte: Carte, direction: String, ligne: Int, col: Int)
+    
+    // Méthode pour obtenir une carte du plateau du joueur aux coordonnées spécifiées
+    // - Paramètres:
+    //   - ligne: La ligne de la carte à récupérer
+    //   - col: La colonne de la carte à récupérer
+    // - Retourne: La carte aux coordonnées spécifiées, ou nil s'il n'y a pas de carte
     func getCarte(ligne: Int, col: Int) -> Carte?
+    
+    // Méthode pour calculer le score du joueur en fonction de l'état actuel de son plateau ou de sa main
     mutating func calculerScore()
+    
+    // Méthode pour placer une carte à une position spécifique sur le plateau du joueur
+    // - Paramètres:
+    //   - ligne: La ligne où la carte doit être placée
+    //   - col: La colonne où la carte doit être placée
+    //   - carte: La carte à placer à la position spécifiée
     mutating func setCarte(ligne: Int, col: Int, carte: Carte)
 }
 
@@ -23,11 +54,11 @@ struct Joueur: ProtocolJoueur {
         self.grille = Array(repeating: Array(repeating: nil, count: tailleGrille), count: tailleGrille)
     }
 
-    mutating func retirerCarte(x: Int, y: Int) {
-        guard x >= 0 && x < grille.count && y >= 0 && y < grille[x].count else {
+    mutating func retirerCarte(ligne: Int, col: Int) {
+        guard ligne >= 0 && ligne < grille.count && col >= 0 && col < grille[ligne].count else {
             fatalError("Indices hors limites")
         }
-        self.grille[x][y] = nil
+        self.grille[ligne][col] = nil
     }
 
     func getPositionVide() -> (Int, Int) {

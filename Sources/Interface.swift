@@ -12,7 +12,10 @@ func demanderTailleGrille() -> Int {
         }
     }
     
-    return tailleGrille!
+    guard let tailleGrille: Int = tailleGrille else {
+        fatalError("Taille de grille vide")
+    }
+    return tailleGrille
 }
 
 func demanderNombreJoueur() -> Int {
@@ -29,7 +32,10 @@ func demanderNombreJoueur() -> Int {
         }
     }
     
-    return nombreDeJoueur!
+    guard let nombreDeJoueur: Int = nombreDeJoueur else {
+        fatalError("Nombre de joueur vide")
+    }
+    return nombreDeJoueur
 }
 
 func demanderNomJoueurs(nombreDeJoueur: Int) -> [String] {
@@ -101,7 +107,10 @@ func demanderCarteGrille(joueur: Joueur, tailleDeGrille: Int) -> (Int, Int) {
         }
     }
 
-    return position!
+    guard let position: (Int, Int) = position else {
+        fatalError("Position vide")
+    }
+    return position
 }
 
 func afficherCentre(centre: [Carte?]) {
@@ -140,7 +149,10 @@ func demanderCarteCentre(joueur: Joueur, centre: [Int?]) -> Int {
         }
     }
     
-    return numCarte!
+    guard let numCarte: Int = numCarte else {
+        fatalError("Carte vide")
+    }
+    return numCarte
 }
 
 func afficheGrilleAvecFleches(joueur: Joueur, tailleGrille: Int, ligne: Int, col: Int, haut: Bool, bas: Bool, gauche: Bool, droite: Bool){
@@ -196,10 +208,22 @@ func demanderDirection(nom: String, haut: Bool, bas: Bool, gauche: Bool, droite:
         }
     }
 
-    return direction!
+    guard let direction: String = direction else {
+        fatalError("Direction vide")
+    }
+    return direction
 }
 
 func printScore(joueur: Joueur) {
     print()
     print("Score de \(joueur.nom): \(joueur.score)")
+}
+
+func printOrdre(joueurs: [Joueur]) {
+    print()
+    print("Ordre des joueurs: ", terminator: "")
+    for joueur: Joueur in joueurs {
+        print(joueur.nom, terminator: ", ")
+    }
+    print()
 }
