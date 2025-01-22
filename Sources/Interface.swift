@@ -1,3 +1,6 @@
+// Fonction pour demander la taille de la grille au joueur
+// - Retour : La taille de la grille choisie (Int).
+// - Préconditions : L'utilisateur doit entrer un nombre entier valide (3 ou 4).
 func demanderTailleGrille() -> Int {
     var tailleGrille: Int? = nil
     
@@ -18,6 +21,9 @@ func demanderTailleGrille() -> Int {
     return tailleGrille
 }
 
+// Fonction pour demander le nombre de joueurs
+// - Retour : Le nombre de joueurs (Int).
+// - Préconditions : L'utilisateur doit entrer un nombre entier valide (2 ou 4).
 func demanderNombreJoueur() -> Int {
     var nombreDeJoueur: Int? = nil
     
@@ -38,17 +44,23 @@ func demanderNombreJoueur() -> Int {
     return nombreDeJoueur
 }
 
+// Fonction pour demander les noms des joueurs
+// - Paramètre : nombreDeJoueur (Int) - Nombre de joueurs.
+// - Retour : Tableau contenant les noms des joueurs ([String]).
 func demanderNomJoueurs(nombreDeJoueur: Int) -> [String] {
     var nomsJoueurs: [String] = []
 
-    for i: Int in 1...nombreDeJoueur {
-        let nom: String = demanderNomJoueur(numeroJoueur: i)
+    for i in 1...nombreDeJoueur {
+        let nom = demanderNomJoueur(numeroJoueur: i)
         nomsJoueurs.append(nom)
     }
 
     return nomsJoueurs
 }
 
+// Fonction privée pour demander le nom d'un joueur spécifique
+// - Paramètre : numeroJoueur (Int) - Numéro du joueur.
+// - Retour : Le nom du joueur (String).
 private func demanderNomJoueur(numeroJoueur: Int) -> String {
     var nom: String? = nil
     
@@ -89,6 +101,11 @@ func afficherGrilleJoueur(joueur: Joueur, tailleGrille: Int) {
     }
 }
 
+// Fonction pour demander une position dans la grille
+// - Paramètres :
+//   - joueur (Joueur) - Le joueur en cours.
+//   - tailleDeGrille (Int) - Taille de la grille.
+// - Retour : Coordonnées choisies sous forme de tuple (Int, Int).
 func demanderCarteGrille(joueur: Joueur, tailleDeGrille: Int) -> (Int, Int) {
     var position: (Int, Int)? = nil
 
@@ -113,11 +130,13 @@ func demanderCarteGrille(joueur: Joueur, tailleDeGrille: Int) -> (Int, Int) {
     return position
 }
 
+// Fonction pour afficher les cartes disponibles au centre
+// - Paramètre : centre ([Carte?]) - Les cartes disponibles au centre.
 func afficherCentre(centre: [Carte?]) {
     print()
-    print("voici les cartes disponibles: ")
-    for carte: Carte? in centre {
-        if let carte: Carte = carte {
+    print("Voici les cartes disponibles :")
+    for carte in centre {
+        if let carte = carte {
             print(carte.numero, terminator: " ")
         } else {
             print("_", terminator: " ")
@@ -126,15 +145,26 @@ func afficherCentre(centre: [Carte?]) {
     print("")
 }
 
+// Fonction pour afficher une carte attribuée à un joueur
+// - Paramètres :
+//   - joueur (Joueur) - Le joueur recevant la carte.
+//   - carte (Carte) - La carte à afficher.
 func printCarte(joueur: Joueur, carte: Carte) {
-    print("\(joueur.nom), voici votre carte: \(carte.numero)")
+    print("\(joueur.nom), voici votre carte : \(carte.numero)")
 }
 
+// Fonction pour afficher le joueur qui commence
+// - Paramètre : joueur (Joueur) - Le joueur sélectionné pour commencer.
 func afficherPremierJoueur(joueur: Joueur) {
     print()
     print("\(joueur.nom) commence !")
 }
 
+// Fonction pour demander une carte parmi celles disponibles au centre
+// - Paramètres :
+//   - joueur (Joueur) - Le joueur effectuant le choix.
+//   - centre ([Int?]) - Les cartes disponibles (entiers).
+// - Retour : Numéro de la carte choisie (Int).
 func demanderCarteCentre(joueur: Joueur, centre: [Int?]) -> Int {
     var numCarte: Int? = nil
     
@@ -188,6 +218,11 @@ func afficheGrilleAvecFleches(joueur: Joueur, tailleGrille: Int, ligne: Int, col
     print(printLigne)
 }
 
+// Fonction pour demander une direction à l'utilisateur
+// - Paramètres :
+//   - nom (String) - Nom du joueur.
+//   - haut, bas, gauche, droite (Bool) - Directions possibles.
+// - Retour : La direction choisie (String).
 func demanderDirection(nom: String, haut: Bool, bas: Bool, gauche: Bool, droite: Bool) -> String {
     var direction: String? = nil
     
@@ -214,6 +249,8 @@ func demanderDirection(nom: String, haut: Bool, bas: Bool, gauche: Bool, droite:
     return direction
 }
 
+// Fonction pour afficher le score d'un joueur
+// - Paramètre : joueur (Joueur) - Le joueur dont le score doit être affiché.
 func printScore(joueur: Joueur) {
     print()
     print("Score de \(joueur.nom): \(joueur.score)")

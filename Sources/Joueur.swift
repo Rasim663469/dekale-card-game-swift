@@ -1,3 +1,5 @@
+// Protocol du type Joueur
+// Définit les propriétés et méthodes nécessaires pour un joueur.
 protocol ProtocolJoueur {
     // Le nom du joueur
     var nom: String { get }
@@ -41,14 +43,16 @@ protocol ProtocolJoueur {
     mutating func setCarte(ligne: Int, col: Int, carte: Carte)
 }
 
+// Structure du type Joueur
+// Implémente le protocole `ProtocolJoueur`, représentant un joueur avec une grille, un nom et un score.
 struct Joueur: ProtocolJoueur {
     private var grille: [[Carte?]]
 
-    var nom: String
-
-    var score: Int
-
-    init(nom: String, tailleGrille : Int){
+    // Initialiseur du joueur
+    // - Paramètres :
+    //   - nom : Nom du joueur.
+    //   - tailleGrille : Taille de la grille carrée à créer.
+    init(nom: String, tailleGrille: Int) {
         self.nom = nom
         self.score = 0
         self.grille = Array(repeating: Array(repeating: nil, count: tailleGrille), count: tailleGrille)
@@ -61,6 +65,9 @@ struct Joueur: ProtocolJoueur {
         self.grille[ligne][col] = nil
     }
 
+    // Trouve la première position vide dans la grille
+    // - Retour : Coordonnées de la première case vide sous forme de tuple (Int, Int).
+    // - Préconditions : La grille doit contenir au moins une case vide.
     func getPositionVide() -> (Int, Int) {
         var ligne: Int = 0
         var col: Int = 0
@@ -84,6 +91,13 @@ struct Joueur: ProtocolJoueur {
         }
     }
 
+    // Insère une carte dans la grille selon une direction donnée
+    // - Paramètres :
+    //   - carte : La carte à insérer.
+    //   - direction : La direction dans laquelle insérer ("haut", "bas", "gauche", "droite").
+    //   - ligne, col : Coordonnées où insérer la carte.
+    // - Préconditions : 
+    //   - `direction` doit être l'une des valeurs valides.
     mutating func insererCarte(carte: Carte, direction: String, ligne: Int, col: Int) {
 
         guard ligne >= 0 && ligne < grille.count && col >= 0 && col < grille[ligne].count else {
@@ -120,6 +134,8 @@ struct Joueur: ProtocolJoueur {
         return grille[ligne][col]
     }
 
+    // Calcule le score du joueur en fonction des cartes dans la grille
+    // - Préconditions : Toutes les cartes dans la grille doivent être valides (non nulles).
     mutating func calculerScore() {
         var score: Int = 0
         
@@ -143,6 +159,7 @@ struct Joueur: ProtocolJoueur {
                     scoreNul = true
                 }
                 
+                // Ajoute le numéro de la carte au score si elle n'est pas adjacente à une carte du même numéro
                 if !scoreNul {
                     score += carte.numero
                 }
