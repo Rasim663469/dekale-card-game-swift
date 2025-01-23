@@ -24,24 +24,30 @@ func demanderTailleGrille() -> Int {
 // Fonction pour demander le nombre de joueurs
 // - Retour : Le nombre de joueurs (Int).
 // - Préconditions : L'utilisateur doit entrer un nombre entier valide (2 ou 4).
-func demanderNombreJoueur() -> Int {
+func demanderNombreJoueur() -> (Int,Int) {
     var nombreDeJoueur: Int? = nil
+    var nombreDeIA: Int? = nil
     
     while nombreDeJoueur == nil {
         print()
-        print("Entrez le nombre de joueur (2 ou 4): ", terminator: "")
+        print("Entrez le nombre de joueur et le nombre d'IA (total entre 2 et 4): ", terminator: "")
         
-        if let input: String = readLine(), let nombre: Int = Int(input), nombre >= 2 && nombre <= 4 {
-            nombreDeJoueur = nombre
-        } else {
-            printColor("Entrée invalide", color: "rouge")
+        if let input: String = readLine() {
+            let valeurs: [Int] = input.split(separator: " ").compactMap { Int($0) }
+
+            if valeurs.count == 2, valeurs[0] + valeurs[1] <= 4, valeurs[0] + valeurs[1] >= 2 {
+                (nombreDeJoueur, nombreDeIA) = (valeurs[0], valeurs[1])
+            } else {
+                printColor("Coordonnées invalides. Veuillez réessayer.", color: "rouge")
+            }
         }
     }
     
-    guard let nombreDeJoueur: Int = nombreDeJoueur else {
+    guard   let nombreDeJoueur: Int = nombreDeJoueur,
+            let nombreDeIA: Int = nombreDeIA else {
         fatalError("Nombre de joueur vide")
     }
-    return nombreDeJoueur
+    return (nombreDeJoueur,nombreDeIA)
 }
 
 // Fonction pour demander les noms des joueurs
@@ -81,7 +87,7 @@ private func demanderNomJoueur(numeroJoueur: Int) -> String {
     return nom
 }
 
-func afficherGrilleJoueur(joueur: Joueur, tailleGrille: Int) {
+func afficherGrilleJoueur(joueur: ProtocolJoueur, tailleGrille: Int) {
     print()
     print("Grille de " + joueur.nom)
     
@@ -106,7 +112,7 @@ func afficherGrilleJoueur(joueur: Joueur, tailleGrille: Int) {
 //   - joueur (Joueur) - Le joueur en cours.
 //   - tailleDeGrille (Int) - Taille de la grille.
 // - Retour : Coordonnées choisies sous forme de tuple (Int, Int).
-func demanderCarteGrille(joueur: Joueur, tailleDeGrille: Int) -> (Int, Int) {
+func demanderCarteGrille(joueur: ProtocolJoueur, tailleDeGrille: Int) -> (Int, Int) {
     var position: (Int, Int)? = nil
 
     while position == nil {
@@ -149,13 +155,13 @@ func afficherCentre(centre: [Carte?]) {
 // - Paramètres :
 //   - joueur (Joueur) - Le joueur recevant la carte.
 //   - carte (Carte) - La carte à afficher.
-func printCarte(joueur: Joueur, carte: Carte) {
+func printCarte(joueur: ProtocolJoueur, carte: Carte) {
     print("\(joueur.nom), voici votre carte : \(carte.numero)")
 }
 
 // Fonction pour afficher le joueur qui commence
 // - Paramètre : joueur (Joueur) - Le joueur sélectionné pour commencer.
-func afficherPremierJoueur(joueur: Joueur) {
+func afficherPremierJoueur(joueur: ProtocolJoueur) {
     print()
     print("\(joueur.nom) commence !")
 }
@@ -165,7 +171,7 @@ func afficherPremierJoueur(joueur: Joueur) {
 //   - joueur (Joueur) - Le joueur effectuant le choix.
 //   - centre ([Int?]) - Les cartes disponibles (entiers).
 // - Retour : Numéro de la carte choisie (Int).
-func demanderCarteCentre(joueur: Joueur, centre: [Int?]) -> Int {
+func demanderCarteCentre(joueur: ProtocolJoueur, centre: [Int?]) -> Int {
     var numCarte: Int? = nil
     
     while numCarte == nil {
@@ -185,7 +191,7 @@ func demanderCarteCentre(joueur: Joueur, centre: [Int?]) -> Int {
     return numCarte
 }
 
-func afficheGrilleAvecFleches(joueur: Joueur, tailleGrille: Int, ligne: Int, col: Int, haut: Bool, bas: Bool, gauche: Bool, droite: Bool){
+func afficheGrilleAvecFleches(joueur: ProtocolJoueur, tailleGrille: Int, ligne: Int, col: Int, haut: Bool, bas: Bool, gauche: Bool, droite: Bool){
     
     var printLigne: String = String(repeating: " ", count: 2*col + 1)
     
@@ -251,15 +257,15 @@ func demanderDirection(nom: String, haut: Bool, bas: Bool, gauche: Bool, droite:
 
 // Fonction pour afficher le score d'un joueur
 // - Paramètre : joueur (Joueur) - Le joueur dont le score doit être affiché.
-func printScore(joueur: Joueur) {
+func printScore(joueur: ProtocolJoueur) {
     print()
     print("Score de \(joueur.nom): \(joueur.score)")
 }
 
-func printOrdre(joueurs: [Joueur]) {
+func printOrdre(joueurs: [ProtocolJoueur]) {
     print()
     print("Ordre des joueurs: ", terminator: "")
-    for joueur: Joueur in joueurs {
+    for joueur: ProtocolJoueur in joueurs {
         print(joueur.nom, terminator: ", ")
     }
     print()

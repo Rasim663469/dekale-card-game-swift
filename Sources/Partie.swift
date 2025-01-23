@@ -3,7 +3,9 @@ protocol PartieProtocol {
     var tailleGrille: Int { get }
     
     // Le nombre de joueurs participant à la partie
-    var nombreDeJoueur: Int { get }
+    var nombreDeHumain: Int { get }
+
+    var nombreDeIA: Int { get }
 
     // Lance la partie
     mutating func start()
@@ -19,7 +21,7 @@ struct Partie: PartieProtocol {
     
     // Liste des joueurs participant à la partie
     // joueurs.count == nombreDeJoueur
-    private var joueurs: [Joueur]
+    private var joueurs: [ProtocolJoueur]
     
     // Les cartes au centre de la table
     // centre.count == nombreDeJoueur 
@@ -28,10 +30,15 @@ struct Partie: PartieProtocol {
     // Le paquet de cartes utilisé dans la partie
     private var paquet: Paquet
 
+    var nombreDeIA: Int
+
+    var nombreDeHumain: Int
+
     // Initialisation de la partie
     init(){
         self.tailleGrille = demanderTailleGrille()
-        self.nombreDeJoueur = demanderNombreJoueur()
+        (self.nombreDeHumain,self.nombreDeIA) = demanderNombreJoueur()
+        self.nombreDeJoueur = self.nombreDeHumain + self.nombreDeIA
         self.joueurs = Array(repeating: Joueur(nom: "", tailleGrille: tailleGrille), count: nombreDeJoueur)
         self.centre = Array(repeating: nil, count: nombreDeJoueur)
         self.paquet = Paquet(nombreDeJoueur: nombreDeJoueur)
@@ -66,6 +73,9 @@ struct Partie: PartieProtocol {
         for i: Int in 0..<nombreDeJoueur {
             joueurs[i].nom = noms[i]
         }
+        for i: Int in 0..<nombreDeHumain {
+            joueurs[i].nom = "AI_\(i + 1)"
+        }
     }
 
     // Méthode pour distribuer les cartes aux joueurs
@@ -82,7 +92,7 @@ struct Partie: PartieProtocol {
 
     // Méthode pour afficher les grilles des joueurs
     func afficherGrilles() {
-        for joueur: Joueur in joueurs {
+        for joueur: ProtocolJoueur in joueurs {
             afficherGrilleJoueur(joueur: joueur, tailleGrille: tailleGrille)   
         }
     }
@@ -90,7 +100,7 @@ struct Partie: PartieProtocol {
     // Méthode pour sélectionner une carte
     mutating func selectionCarte() {
         for index: Int in joueurs.indices {
-            let joueur: Joueur = joueurs[index]
+            let joueur: ProtocolJoueur = joueurs[index]
             afficherGrilleJoueur(joueur: joueur, tailleGrille: tailleGrille)
 
             var carte: Carte
@@ -139,16 +149,16 @@ struct Partie: PartieProtocol {
         // Si plusieurs jours on le numéro min, on en prend un au hasard
         if count > 1 {
             // Faut faire mieux
-            let joueursAvecMinCarte: [Joueur] = joueurs.enumerated().filter { listeNum[$0.offset] == minNumero }.map { $0.element }
-            if let joueurChoisi: Joueur = joueursAvecMinCarte.randomElement(),
-               let newIndex: Array<Joueur>.Index = joueurs.firstIndex(where: { $0.nom == joueurChoisi.nom }) {
+            let joueursAvecMinCarte: [ProtocolJoueur] = joueurs.enumerated().filter { listeNum[$0.offset] == minNumero }.map { $0.element }
+            if let joueurChoisi: ProtocolJoueur = joueursAvecMinCarte.randomElement(),
+               let newIndex: Array<ProtocolJoueur>.Index = joueurs.firstIndex(where: { $0.nom == joueurChoisi.nom }) {
                 index = newIndex
             }
         }
 
         // Réarrange l'ordre de la liste en placant le joueur qui doit commencer en premier
-        let joueursAvant: [Joueur] = Array(joueurs[0..<index])
-        let joueursApres: [Joueur] = Array(joueurs[index..<joueurs.count])
+        let joueursAvant: [ProtocolJoueur] = Array(joueurs[0..<index])
+        let joueursApres: [ProtocolJoueur] = Array(joueurs[index..<joueurs.count])
         joueurs = joueursApres + joueursAvant
         afficherPremierJoueur(joueur: joueurs[0])
     }
@@ -184,7 +194,7 @@ struct Partie: PartieProtocol {
 
     // Méthode pour changer l'ordre des joueurs
     mutating func changeOrdre() {
-        let joueur: Joueur = joueurs[0]
+        let joueur: ProtocolJoueur = joueurs[0]
 
         for index: Int in 0..<joueurs.count - 1 {
             joueurs[index] = joueurs[index + 1]

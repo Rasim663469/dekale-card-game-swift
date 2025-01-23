@@ -2,7 +2,7 @@
 // Définit les propriétés et méthodes nécessaires pour un joueur.
 protocol ProtocolJoueur {
     // Le nom du joueur
-    var nom: String { get }
+    var nom: String { get set }
     
     // Le score du joueur, qui peut être modifié
     var score: Int { get set }
@@ -47,6 +47,8 @@ protocol ProtocolJoueur {
 // Implémente le protocole `ProtocolJoueur`, représentant un joueur avec une grille, un nom et un score.
 struct Joueur: ProtocolJoueur {
     private var grille: [[Carte?]]
+    var nom: String
+    var score: Int
 
     // Initialiseur du joueur
     // - Paramètres :
@@ -174,5 +176,164 @@ struct Joueur: ProtocolJoueur {
             fatalError("Indices hors limites")
         }
         grille[ligne][col] = carte
+    }
+}
+
+struct IA: ProtocolJoueur {
+    private var grille: [[Carte?]]
+    var nom: String
+    var score: Int
+
+    // Initialiseur du joueur
+    // - Paramètres :
+    //   - nom : Nom du joueur.
+    //   - tailleGrille : Taille de la grille carrée à créer.
+    init(nom: String, tailleGrille: Int) {
+        self.nom = nom
+        self.score = 0
+        self.grille = Array(repeating: Array(repeating: nil, count: tailleGrille), count: tailleGrille)
+    }
+
+    mutating func retirerCarte(ligne: Int, col: Int) {
+        guard ligne >= 0 && ligne < grille.count && col >= 0 && col < grille[ligne].count else {
+            fatalError("Indices hors limites")
+        }
+        self.grille[ligne][col] = nil
+    }
+
+    // Trouve la première position vide dans la grille
+    // - Retour : Coordonnées de la première case vide sous forme de tuple (Int, Int).
+    // - Préconditions : La grille doit contenir au moins une case vide.
+    func getPositionVide() -> (Int, Int) {
+        var ligne: Int = 0
+        var col: Int = 0
+        var positionVide: (Int, Int)? = nil
+        
+        while ligne < grille.count && positionVide == nil {
+            col = 0
+            while col < grille.count && positionVide == nil {
+                if grille[ligne][col] == nil {
+                    positionVide = (ligne, col)
+                }
+                col += 1
+            }
+            ligne += 1
+        }
+        
+        if let positionVide: (Int, Int) = positionVide {
+            return positionVide
+        } else {
+            fatalError("Pas de position vide")
+        }
+    }
+
+    // Insère une carte dans la grille selon une direction donnée
+    // - Paramètres :
+    //   - carte : La carte à insérer.
+    //   - direction : La direction dans laquelle insérer ("haut", "bas", "gauche", "droite").
+    //   - ligne, col : Coordonnées où insérer la carte.
+    // - Préconditions : 
+    //   - `direction` doit être l'une des valeurs valides.
+    mutating func insererCarte(carte: Carte, direction: String, ligne: Int, col: Int) {
+
+        guard ligne >= 0 && ligne < grille.count && col >= 0 && col < grille[ligne].count else {
+            fatalError("Indices hors limites")
+        }
+        
+        switch direction {
+            case "haut":
+                for i: Int in stride(from: ligne, to: grille.count-1, by: 1) {
+                    grille[i][col] = grille[i+1][col]
+                }
+                grille[grille.count-1][col] = carte
+            case "bas":
+                for i: Int in stride(from: ligne, to: 0, by: -1) {
+                    grille[i][col] = grille[i-1][col]
+                }
+                grille[0][col] = carte
+            case "gauche":
+                for i: Int in stride(from: col, to: grille.count-1, by: 1) {
+                    grille[ligne][i] = grille[ligne][i+1]
+                }
+                grille[ligne][grille.count-1] = carte
+            case "droite":
+                for i: Int in stride(from: col, to: 0, by: -1) {
+                    grille[ligne][i] = grille[ligne][i-1]
+                }
+                grille[ligne][0] = carte
+            default:
+                fatalError("direction invalide")
+        }
+    }
+
+    func getCarte(ligne: Int, col: Int) -> Carte? {
+        return grille[ligne][col]
+    }
+
+    // Calcule le score du joueur en fonction des cartes dans la grille
+    // - Préconditions : Toutes les cartes dans la grille doivent être valides (non nulles).
+    mutating func calculerScore() {
+        var score: Int = 0
+        
+        for x: Int in 0..<grille.count {
+            for y: Int in 0..<grille[x].count {
+                guard let carte: Carte = grille[x][y] else {
+                    fatalError("Carte invalide")
+                }
+                var scoreNul: Bool = false
+                
+                if x > 0, let aboveCarte: Carte = grille[x-1][y], aboveCarte.numero == carte.numero {
+                    scoreNul = true
+                }
+                if x < grille.count - 1, let belowCarte: Carte = grille[x+1][y], belowCarte.numero == carte.numero {
+                    scoreNul = true
+                }
+                if y > 0, let leftCarte: Carte = grille[x][y-1], leftCarte.numero == carte.numero {
+                    scoreNul = true
+                }
+                if y < grille[x].count - 1, let rightCarte: Carte = grille[x][y+1], rightCarte.numero == carte.numero {
+                    scoreNul = true
+                }
+                
+                // Ajoute le numéro de la carte au score si elle n'est pas adjacente à une carte du même numéro
+                if !scoreNul {
+                    score += carte.numero
+                }
+            }
+        }
+        
+        self.score = score
+    }
+
+    mutating func setCarte(ligne: Int, col: Int, carte: Carte) {
+        guard ligne >= 0 && ligne < grille.count && col >= 0 && col < grille[ligne].count else {
+            fatalError("Indices hors limites")
+        }
+        grille[ligne][col] = carte
+    }
+
+    func choisirCarteCentre(centre: [Carte]) -> Int{
+        let randomIndex: Int = Int.random(in: 0..<centre.count)
+        return centre[randomIndex].numero
+    }
+
+    func choisirInsertionCarte(haut: Bool, bas: Bool, gauche: Bool, droite: Bool) -> String {
+        // Crée une liste des directions actives avec leur nom
+        let directions = [
+            (haut, "Haut"),
+            (bas, "Bas"),
+            (gauche, "Gauche"),
+            (droite, "Droite")
+        ]
+        
+        // Filtre et transforme en tableau de noms valides
+        let directionsValides: [String] = directions.filter { $0.0 }.map { $0.1 }
+
+        guard let direction: String = directionsValides.randomElement() else {
+            fatalError("Pas de direction valide")
+        }
+
+        // Retourne un élément aléatoire (forcé car au moins une direction est censée être valide)
+        return direction
     }
 }
