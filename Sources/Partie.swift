@@ -81,10 +81,14 @@ struct Partie: PartieProtocol {
 
     // Méthode pour créer les joueurs
     mutating func créationDesJoueurs() {
-        let noms: [String] = demanderNomJoueurs(nombreDeJoueur: self.nombreDeHumain)
-        for i: Int in 0..<self.nombreDeHumain {
-            joueurs[i].nom = noms[i]
+
+        if self.nombreDeHumain > 0 {
+            let noms: [String] = demanderNomJoueurs(nombreDeJoueur: self.nombreDeHumain)
+            for i: Int in 0..<self.nombreDeHumain {
+                joueurs[i].nom = noms[i]
+            }
         }
+
         for i: Int in self.nombreDeHumain..<self.nombreDeJoueur {
             joueurs[i].nom = "AI_\(i + 1)"
         }
@@ -226,7 +230,7 @@ struct Partie: PartieProtocol {
                 case let human as Joueur:
                     direction = demanderDirection(nom: human.nom, haut: directions.haut, bas: directions.bas, gauche: directions.gauche, droite: directions.droite)
                 case let ai as IA:
-                    direction = ai.choisirInsertionCarte(haut: directions.haut, bas: directions.bas, gauche: directions.gauche, droite: directions.droite)
+                    direction = ai.choisirInsertionCarte(carte: carte , haut: directions.haut, bas: directions.bas, gauche: directions.gauche, droite: directions.droite)
                 default:
                     fatalError("Type de joueur non géré: \(type(of: joueur))")
             }

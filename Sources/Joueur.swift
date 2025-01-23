@@ -312,11 +312,12 @@ struct IA: ProtocolJoueur {
         grille[ligne][col] = carte
     }
 
+    // Done
     func choisirCarteGrille() -> (Int, Int) {
         var candidates: [(Int, Int)] = [(Int, Int)]()
         
-        for row: Range<Array<[Carte?]>.Index>.Element in grille.indices {
-            for col: Range<Array<Carte?>.Index>.Element in grille[row].indices where grille[row][col] != nil {
+        for row in grille.indices {
+            for col in grille[row].indices where (grille[row][col] != nil && grille[row][col]!.estRetournée != true) {
                 candidates.append((row, col))
             }
         }
@@ -324,22 +325,71 @@ struct IA: ProtocolJoueur {
         guard !candidates.isEmpty else {
             fatalError("La grille ne contient aucune carte")
         }
+
+        // Prendre une carte aléatoire donc x,y != 0 et x,y != grille.count-1
+        let nonEdgeCandidates = candidates.filter { (row, col) in
+            return row != 0 && row != grille.count - 1 && col != 0 && col != grille.count - 1
+        }
         
-        return candidates.randomElement()!
+        if !nonEdgeCandidates.isEmpty {
+            return nonEdgeCandidates.randomElement()!
+        }
+
+        // Sinon on prend une carte aléatoire d'un bord
+        let edgeCandidates = candidates.filter { (row, col) in
+            return row == 0 || row == grille.count - 1 || col == 0 || col == grille.count - 1
+        }
+        
+        if !edgeCandidates.isEmpty {
+            return edgeCandidates.randomElement()!
+        }
+
+        // Sinon d'un coin
+        let cornerCandidates = candidates.filter { (row, col) in
+            return (row == 0 && col == 0) || (row == 0 && col == grille.count - 1) || (row == grille.count - 1 && col == 0) || (row == grille.count - 1 && col == grille.count - 1)
+        }
+        
+        return cornerCandidates.randomElement()!
     }
     
+    
+    func obtenirNumerosDeMesCartes() -> [Int] {
+        var numeros: [Int] = []
+        for row in grille {
+            for carte in row {
+                if let carte = carte {
+                    numeros.append(carte.numero)
+                }
+            }
+        }
+        return numeros
+    }
+
     func choisirCarteCentre(centre: [Carte?]) -> Int {
         // Filter out nil cards first
         let validCards = centre.compactMap { $0 }
         guard !validCards.isEmpty else { 
             fatalError("Le centre ne peut pas être vide lorsque cette méthode est appelée")
         }
+
+        // Si une ou des carte est dans notre jeu, on prend la carte donc le numéro est dans notre jeu avec le numéro le plus faible
+        // sinon on prend la carte avec le numéro le plus faible
         
-        // Force unwrapping is safe here because of the guard check
-        return validCards.randomElement()!.numero
+        // Assuming we have a method or property to get our cards' numbers
+        let mesNumeros = self.obtenirNumerosDeMesCartes()
+        
+        // Filter the valid cards to find those that are in our set of numbers
+        let cartesDansNotreJeu = validCards.filter { mesNumeros.contains($0.numero) }
+        
+        if let carte = cartesDansNotreJeu.min(by: { $0.numero < $1.numero }) {
+            return carte.numero
+        } else {
+            // If no cards match our set, return the card with the lowest number
+            return validCards.min(by: { $0.numero < $1.numero })!.numero
+        }
     }
 
-    func choisirInsertionCarte(haut: Bool, bas: Bool, gauche: Bool, droite: Bool) -> String {
+    func choisirInsertionCarte(carte: Carte, haut: Bool, bas: Bool, gauche: Bool, droite: Bool) -> String {
         // Crée une liste des directions actives avec leur nom
         let directions = [
             (haut, "haut"),
@@ -351,11 +401,24 @@ struct IA: ProtocolJoueur {
         // Filtre et transforme en tableau de noms valides
         let directionsValides: [String] = directions.filter { $0.0 }.map { $0.1 }
 
-        guard let direction: String = directionsValides.randomElement() else {
-            fatalError("Pas de direction valide")
+        // On teste toutes les possibilité d'insertion de la carte avec self.insererCarte(), on teste le score et on garde la direction qui donne le meilleur score
+        var meilleurScore = Int.max
+        var meilleureDirection = directionsValides.first!
+
+        for direction in directionsValides {
+            let copieGrille = self.grille
+            var copieSelf = self
+            copieSelf.grille = copieGrille
+            let (l,c) = copieSelf.getPositionVide()
+            copieSelf.insererCarte(carte: carte, direction: direction, ligne: l, col: c) 
+            copieSelf.calculerScore()
+            if copieSelf.score < meilleurScore {
+                meilleurScore = copieSelf.score
+                meilleureDirection = direction
+            }
         }
 
-        // Retourne un élément aléatoire (forcé car au moins une direction est censée être valide)
-        return direction
+        // Retourne la direction qui donne le meilleur score
+        return meilleureDirection
     }
 }
