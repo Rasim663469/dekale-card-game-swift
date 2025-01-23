@@ -35,11 +35,23 @@ struct Partie: PartieProtocol {
     var nombreDeHumain: Int
 
     // Initialisation de la partie
-    init(){
+    init() {
         self.tailleGrille = demanderTailleGrille()
-        (self.nombreDeHumain,self.nombreDeIA) = demanderNombreJoueur()
+        (self.nombreDeHumain, self.nombreDeIA) = demanderNombreJoueur()
         self.nombreDeJoueur = self.nombreDeHumain + self.nombreDeIA
-        self.joueurs = Array(repeating: Joueur(nom: "", tailleGrille: tailleGrille), count: nombreDeJoueur)
+
+        // Capture necessary values in local variables
+        let nombreHumains = self.nombreDeHumain
+        let nombreIAs = self.nombreDeIA
+        let taille = self.tailleGrille
+
+        // Initialize joueurs using local variables to avoid capturing self
+        self.joueurs = (0..<nombreHumains).map { index in
+            Joueur(nom: "Joueur \(index + 1)", tailleGrille: taille)
+        } + (0..<nombreIAs).map { index in
+            IA(nom: "AI_\(index + 1)", tailleGrille: taille)
+        }
+
         self.centre = Array(repeating: nil, count: nombreDeJoueur)
         self.paquet = Paquet(nombreDeJoueur: nombreDeJoueur)
     }
@@ -69,11 +81,11 @@ struct Partie: PartieProtocol {
 
     // Méthode pour créer les joueurs
     mutating func créationDesJoueurs() {
-        let noms: [String] = demanderNomJoueurs(nombreDeJoueur: nombreDeJoueur)
-        for i: Int in 0..<nombreDeJoueur {
+        let noms: [String] = demanderNomJoueurs(nombreDeJoueur: self.nombreDeHumain)
+        for i: Int in 0..<self.nombreDeHumain {
             joueurs[i].nom = noms[i]
         }
-        for i: Int in 0..<nombreDeHumain {
+        for i: Int in self.nombreDeHumain..<self.nombreDeJoueur {
             joueurs[i].nom = "AI_\(i + 1)"
         }
     }
@@ -105,7 +117,19 @@ struct Partie: PartieProtocol {
 
             var carte: Carte
             repeat {
-                let (x, y): (Int, Int) = demanderCarteGrille(joueur: joueur, tailleDeGrille: tailleGrille)
+                var (x, y): (Int, Int)
+
+                switch joueur {
+                    case let human as Joueur:
+                        (x, y) = demanderCarteGrille(joueur: human, tailleDeGrille: tailleGrille)
+                    case let ai as IA:
+                        (x, y) = ai.choisirCarteGrille()
+                        x += 1
+                        y += 1
+                    default:
+                        fatalError("Type de joueur non géré: \(type(of: joueur))")
+                }
+                
                 carte = joueurs[index].getCarte(ligne: x - 1, col: y - 1)!
                 if carte.estRetournée {
                     // Autorisé ?
@@ -169,7 +193,18 @@ struct Partie: PartieProtocol {
         
         for (indexJoueur, var joueur) in joueurs.enumerated() {
             afficherCentre(centre: self.centre)
-            let numCarte: Int = demanderCarteCentre(joueur: joueur, centre: listeNum)
+
+            let numCarte: Int
+
+            switch joueur {
+                case let human as Joueur:
+                    numCarte = demanderCarteCentre(joueur: human, centre: listeNum)
+                case let ai as IA:
+                    numCarte = ai.choisirCarteCentre(centre: self.centre)
+                default:
+                    fatalError("Type de joueur non géré: \(type(of: joueur))")
+            }
+
             let indice: Int = listeNum.firstIndex(of: numCarte)!
             let carte: Carte = centre[indice]!
             self.centre[indice] = nil
@@ -184,8 +219,18 @@ struct Partie: PartieProtocol {
             else if col == tailleGrille - 1 { directions.gauche = false }
             
             afficheGrilleAvecFleches(joueur: joueur, tailleGrille: self.tailleGrille, ligne: ligne, col: col, haut: directions.haut, bas: directions.bas, gauche: directions.gauche, droite: directions.droite)
-            let direction: String = demanderDirection(nom: joueur.nom, haut: directions.haut, bas: directions.bas, gauche: directions.gauche, droite: directions.droite)
             
+            let direction: String
+
+            switch joueur {
+                case let human as Joueur:
+                    direction = demanderDirection(nom: human.nom, haut: directions.haut, bas: directions.bas, gauche: directions.gauche, droite: directions.droite)
+                case let ai as IA:
+                    direction = ai.choisirInsertionCarte(haut: directions.haut, bas: directions.bas, gauche: directions.gauche, droite: directions.droite)
+                default:
+                    fatalError("Type de joueur non géré: \(type(of: joueur))")
+            }
+
             joueur.insererCarte(carte: carte, direction: direction, ligne: ligne, col: col)
             afficherGrilleJoueur(joueur: joueur, tailleGrille: tailleGrille)
             joueurs[indexJoueur] = joueur

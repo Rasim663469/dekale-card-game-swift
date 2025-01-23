@@ -312,18 +312,40 @@ struct IA: ProtocolJoueur {
         grille[ligne][col] = carte
     }
 
-    func choisirCarteCentre(centre: [Carte]) -> Int{
-        let randomIndex: Int = Int.random(in: 0..<centre.count)
-        return centre[randomIndex].numero
+    func choisirCarteGrille() -> (Int, Int) {
+        var candidates: [(Int, Int)] = [(Int, Int)]()
+        
+        for row: Range<Array<[Carte?]>.Index>.Element in grille.indices {
+            for col: Range<Array<Carte?>.Index>.Element in grille[row].indices where grille[row][col] != nil {
+                candidates.append((row, col))
+            }
+        }
+        
+        guard !candidates.isEmpty else {
+            fatalError("La grille ne contient aucune carte")
+        }
+        
+        return candidates.randomElement()!
+    }
+    
+    func choisirCarteCentre(centre: [Carte?]) -> Int {
+        // Filter out nil cards first
+        let validCards = centre.compactMap { $0 }
+        guard !validCards.isEmpty else { 
+            fatalError("Le centre ne peut pas être vide lorsque cette méthode est appelée")
+        }
+        
+        // Force unwrapping is safe here because of the guard check
+        return validCards.randomElement()!.numero
     }
 
     func choisirInsertionCarte(haut: Bool, bas: Bool, gauche: Bool, droite: Bool) -> String {
         // Crée une liste des directions actives avec leur nom
         let directions = [
-            (haut, "Haut"),
-            (bas, "Bas"),
-            (gauche, "Gauche"),
-            (droite, "Droite")
+            (haut, "haut"),
+            (bas, "bas"),
+            (gauche, "gauche"),
+            (droite, "droite")
         ]
         
         // Filtre et transforme en tableau de noms valides
